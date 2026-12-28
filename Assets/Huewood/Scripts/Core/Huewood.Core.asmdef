@@ -1,0 +1,7 @@
+{
+    "name": "Huewood.Core",
+    "rootNamespace": "Huewood.Core",
+    "references": [],
+    "autoReferenced": true,
+    "noEngineReferences": true
+}

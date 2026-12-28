@@ -1,0 +1,38 @@
+namespace Huewood.Core
+{
+    // Đồng hồ trong game. Là nơi duy nhất phát tin DayStarted.
+    public class ClockSystem
+    {
+        readonly ClockState state;
+        readonly BalanceDef balance;
+        readonly EventBus events;
+
+        public ClockSystem(ClockState state, BalanceDef balance, EventBus events)
+        {
+            this.state = state;
+            this.balance = balance;
+            this.events = events;
+        }
+
+        public int Day { get { return state.day; } }
+        public float Minutes { get { return state.minutes; } }
+        public float Hour { get { return state.minutes / 60f; } }
+
+        public void Tick(float realSeconds)
+        {
+            float gameMinutes = (balance.dayEndHour - balance.dayStartHour) * 60f;
+            state.minutes += realSeconds * gameMinutes / (balance.realMinutesPerDay * 60f);
+            if (state.minutes >= balance.dayEndHour * 60f) StartNextDay("Bạn ngủ quên lúc nửa đêm. Không sao, sáng mai làm tiếp.");
+        }
+
+        public void Sleep() { StartNextDay("Một buổi sáng mới dưới gốc Cây Mẹ."); }
+
+        public void StartNextDay(string message)
+        {
+            state.day++;
+            state.minutes = balance.dayStartHour * 60f;
+            events.Play(Sound.Sleep);
+            events.Publish(new DayStarted { Day = state.day, Message = message });
+        }
+    }
+}

@@ -1,0 +1,8 @@
+{
+    "name": "Huewood.Game",
+    "rootNamespace": "Huewood.Game",
+    "references": [
+        "Huewood.Core"
+    ],
+    "autoReferenced": true
+}

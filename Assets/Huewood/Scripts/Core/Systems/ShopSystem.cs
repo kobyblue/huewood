@@ -1,0 +1,68 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Huewood.Core
+{
+    // Cửa hàng của mèo
+    public class ShopSystem
+    {
+        readonly ShopState state;
+        readonly GameDatabase db;
+        readonly InventorySystem inventory;
+        readonly EventBus events;
+
+        public ShopSystem(ShopState state, GameDatabase db, InventorySystem inventory, EventBus events)
+        {
+            this.state = state;
+            this.db = db;
+            this.inventory = inventory;
+            this.events = events;
+            events.Subscribe<DayStarted>(_ => state.soldToday.Clear());
+        }
+
+        public IEnumerable<ItemDef> ForSale { get { return db.Items.Where(i => i.buyPrice > 0); } }
+
+        // Những món người chơi đang có mà mèo chịu mua
+        public IEnumerable<ItemDef> Sellable { get { return db.Items.Where(i => i.sellPrice > 0 && inventory.Count(i.id) > 0); } }
+
+        public bool Buy(ItemDef item, int amount)
+        {
+            if (amount <= 0 || item.buyPrice <= 0) return false;
+            if (!inventory.TrySpend(item.buyPrice * amount)) return events.Fail("Không đủ tiền.");
+            inventory.Add(item.id, amount);
+            events.Play(Sound.Coin);
+            return true;
+        }
+
+        // Giá của món kế tiếp, đã tính giảm giá khi bán quá nhiều trong ngày
+        public int NextSellPrice(ItemDef item) { return PriceAfter(item, SoldToday(item)); }
+
+        public int SellValue(ItemDef item, int amount)
+        {
+            int sold = SoldToday(item), sum = 0;
+            for (int i = 0; i < amount; i++) sum += PriceAfter(item, sold + i);
+            return sum;
+        }
+
+        // Bán tối đa amount món, có ít hơn thì bán hết
+        public bool Sell(ItemDef item, int amount)
+        {
+            amount = Math.Min(amount, inventory.Count(item.id));
+            if (amount <= 0 || item.sellPrice <= 0) return false;
+            int value = SellValue(item, amount);
+            inventory.TryRemove(item.id, amount);
+            inventory.AddMoney(value);
+            InventorySystem.AddTo(state.soldToday, item.id, amount);
+            events.Play(Sound.Coin);
+            return true;
+        }
+
+        int SoldToday(ItemDef item) { return InventorySystem.CountIn(state.soldToday, item.id); }
+
+        int PriceAfter(ItemDef item, int alreadySold)
+        {
+            return alreadySold < db.Balance.fullPriceLimit ? item.sellPrice : item.sellPrice * db.Balance.overLimitPercent / 100;
+        }
+    }
+}

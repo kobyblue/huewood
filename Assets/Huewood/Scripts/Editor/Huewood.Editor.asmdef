@@ -1,0 +1,12 @@
+{
+    "name": "Huewood.Editor",
+    "rootNamespace": "Huewood.EditorTools",
+    "references": [
+        "Huewood.Core",
+        "Huewood.Game"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "autoReferenced": true
+}

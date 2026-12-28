@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4067b465ee5870c23e5498f102347547, type: 3}
+  m_Name: balance
+  m_EditorClassIdentifier: 
+  def:
+    startRegionId: "first_forest"
+    startMoney: 200
+    maxEnergy: 100
+    faintMoneyPercent: 5
+    dayStartHour: 6
+    dayEndHour: 24
+    realMinutesPerDay: 15
+    walkSpeed: 4.2
+    tiredSpeed: 2.1
+    fullPriceLimit: 20
+    overLimitPercent: 70
