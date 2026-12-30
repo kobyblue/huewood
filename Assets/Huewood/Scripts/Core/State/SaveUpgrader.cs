@@ -32,7 +32,14 @@ namespace Huewood.Core
             s.villagers.RemoveAll(v => db.Villager(v.id) == null);
             s.animals.raiders.RemoveAll(id => db.Animal(id) == null);
             s.player.tools.RemoveAll(id => db.Tool(id) == null);
+            ChooseForOldSave(s.story.flags);
             return true;
+        }
+
+        // Bản lưu từ trước khi có đoạn mở đầu: coi như đã cứu đứa trẻ
+        static void ChooseForOldSave(List<string> flags)
+        {
+            if (flags.Contains(StoryFlags.IntroSeen) && !flags.Contains(StoryFlags.SavedChild) && !flags.Contains(StoryFlags.StoodStill)) flags.Add(StoryFlags.SavedChild);
         }
 
         static void CleanTile(TileState t, GameDatabase db)

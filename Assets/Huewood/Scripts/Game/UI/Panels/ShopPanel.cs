@@ -10,6 +10,8 @@ namespace Huewood.Game
 
         Vector2 buyScroll, sellScroll;
 
+        public override void Update(GameController game, PlayerInput input, float dt) { if (input.Interact) game.Ui.Close(); }
+
         public override void Draw(GameController game, GuiKit gui, ArtLibrary art)
         {
             var s = game.Session;

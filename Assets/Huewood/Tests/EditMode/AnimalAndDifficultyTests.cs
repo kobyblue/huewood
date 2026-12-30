@@ -137,6 +137,7 @@ namespace Huewood.Tests
         [Test]
         public void RocksComeBackEveryThreeDays()
         {
+            s.SetDifficulty("easy");   // không có thú phá ruộng xen vào
             game.Build("chest", 5, 5);
             Crop(6, 5);
             int[] rocks = new int[8];

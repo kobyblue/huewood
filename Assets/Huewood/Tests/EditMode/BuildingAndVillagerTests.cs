@@ -152,6 +152,21 @@ namespace Huewood.Tests
         }
 
         [Test]
+        public void HunterIsAwayUntilMorning()
+        {
+            House("finn");
+            var w = s.Villagers.WalkerOf("finn");
+            s.State.player.x = w.X;
+            s.State.player.y = w.Y;
+            Assert.AreEqual("finn", s.Villagers.Nearby.id);
+            s.Villagers.UseSkill("finn", 0, 0);
+            Assert.IsTrue(s.Villagers.IsAway("finn"));
+            Assert.IsNull(s.Villagers.Nearby);
+            game.Sleep();
+            Assert.IsFalse(s.Villagers.IsAway("finn"));
+        }
+
+        [Test]
         public void LoneHuntBringsRewardsNextMorning()
         {
             House("finn");

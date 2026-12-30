@@ -8,6 +8,7 @@ namespace Huewood.Core
     {
         public const string IntroSeen = "intro_seen";
         public const string SavedChild = "saved_child";
+        public const string StoodStill = "stood_still";
         public const string BootTracks = "boot_tracks";
         public const string FinnRescued = "finn_rescued";
         public const string BeastTracksSeen = "beast_tracks_seen";

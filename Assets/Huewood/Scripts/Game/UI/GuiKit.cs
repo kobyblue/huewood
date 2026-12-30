@@ -14,7 +14,7 @@ namespace Huewood.Game
         public static readonly Color Green = new Color(0.36f, 0.66f, 0.33f);
         public static readonly Color Orange = new Color(0.94f, 0.60f, 0.24f);
 
-        public GUIStyle Text, Small, Bold, Title, Center, Count, Toast, Hint;
+        public GUIStyle Text, Small, Bold, Title, Center, Count, Toast, Hint, Warning, Pale, PaleCenter;
         GUIStyle button;
         readonly Texture2D white;
 
@@ -60,6 +60,20 @@ namespace Huewood.Game
             GUI.DrawTextureWithTexCoords(r, t, new Rect(area.x / t.width, area.y / t.height, area.width / t.width, area.height / t.height));
         }
 
+        // Hình trong đoạn mở đầu, có thể lật ngang
+        public void Picture(Rect r, Sprite s, bool flip = false)
+        {
+            GUI.DrawTextureWithTexCoords(r, s.texture, flip ? new Rect(1f, 0f, -1f, 1f) : new Rect(0f, 0f, 1f, 1f));
+        }
+
+        // Hình nhân vật, giữ đúng tỉ lệ, chân chạm cạnh dưới
+        public void Portrait(Rect r, ArtPair art)
+        {
+            var area = art.Color.rect;
+            float k = Mathf.Min(r.width / area.width, r.height / area.height);
+            Icon(new Rect(r.x + (r.width - area.width * k) / 2f, r.y + r.height - area.height * k, area.width * k, area.height * k), art);
+        }
+
         public bool Button(Rect r, string label, bool enabled = true)
         {
             bool old = GUI.enabled;
@@ -91,7 +105,13 @@ namespace Huewood.Game
             Center = Style(font, 12, FontStyle.Bold, TextAnchor.MiddleCenter, Ink);
             Count = Style(font, 14, FontStyle.Bold, TextAnchor.UpperRight, Ink);
             Toast = Style(font, 15, FontStyle.Normal, TextAnchor.MiddleCenter, Ink);
+            Toast.wordWrap = true;
             Hint = Style(font, 15, FontStyle.Bold, TextAnchor.MiddleCenter, Color.white);
+            Warning = Style(font, 12, FontStyle.Normal, TextAnchor.UpperLeft, new Color(0.72f, 0.24f, 0.20f));
+            Warning.wordWrap = true;
+            Pale = Style(font, 15, FontStyle.Normal, TextAnchor.UpperLeft, new Color(0.86f, 0.87f, 0.90f));
+            Pale.wordWrap = true;
+            PaleCenter = Style(font, 14, FontStyle.Normal, TextAnchor.MiddleCenter, new Color(0.86f, 0.87f, 0.90f));
 
             button = Style(font, 14, FontStyle.Bold, TextAnchor.MiddleCenter, Color.white);
             button.normal.background = Solid(new Color(0.29f, 0.50f, 0.30f));

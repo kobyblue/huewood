@@ -43,6 +43,9 @@ namespace Huewood.Core
 
         public bool HasHome(string id) { var v = Find(id); return v != null && v.homeId > 0; }
 
+        // Đang đi săn, sáng mai mới về
+        public bool IsAway(string id) { var v = Find(id); return v != null && v.hunting; }
+
         // Số ngày đã ở trong nhà, -1 = chưa có nhà
         public int DaysAtHome(string id) { return HasHome(id) ? state.clock.day - Find(id).homeDay : -1; }
 
@@ -122,7 +125,7 @@ namespace Huewood.Core
 
         public VillagerDef Nearby
         {
-            get { return Met.FirstOrDefault(v => player.Near(walkers[v.id].X, walkers[v.id].Y, TalkDistance)); }
+            get { return Met.FirstOrDefault(v => !IsAway(v.id) && player.Near(walkers[v.id].X, walkers[v.id].Y, TalkDistance)); }
         }
 
         // ---------- Kỹ năng ----------

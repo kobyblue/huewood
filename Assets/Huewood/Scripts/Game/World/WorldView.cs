@@ -26,7 +26,11 @@ namespace Huewood.Game
         readonly TileView[] tiles;
         readonly List<int> shaking = new List<int>();
         readonly DualSprite player, cat, motherTree;
-        readonly SpriteRenderer frame;
+        readonly SpriteRenderer frame, ghost;
+        readonly List<Lit> placed = new List<Lit>();       // công trình và vật cốt truyện, vẽ lại cả danh sách khi có thay đổi
+        readonly Dictionary<string, DualSprite> villagers = new Dictionary<string, DualSprite>();
+        readonly Dictionary<string, bool> lookingLeft = new Dictionary<string, bool>();
+        readonly Dictionary<object, DualSprite> moving = new Dictionary<object, DualSprite>();   // thú và mũi tên
         float shownRadius;
 
         // Màu trên màn hình đã lan tới đúng mức trong luật chơi chưa
@@ -69,7 +73,15 @@ namespace Huewood.Game
             frame.sprite = art.Frame;
             frame.sortingOrder = FrameOrder;
 
+            var ghostGo = new GameObject("Ghost");
+            ghostGo.transform.SetParent(root, false);
+            ghost = ghostGo.AddComponent<SpriteRenderer>();
+            ghost.enabled = false;
+
+            RefreshPlaced();
             ApplyColor();
+            session.Events.Subscribe<BuildingsChanged>(_ => RefreshPlaced());
+            session.Events.Subscribe<PropsChanged>(_ => RefreshPlaced());
             session.Events.Subscribe<TileChanged>(e => { RefreshTile(e.X, e.Y); Shake(e.X, e.Y); });
             session.Events.Subscribe<DayStarted>(_ => RefreshAll());
         }
@@ -160,16 +172,114 @@ namespace Huewood.Game
 
         void ApplyColor()
         {
-            foreach (var g in ground) g.Sprite.SetLevel(session.Color.LevelAt(g.X, g.Y, shownRadius));
+            foreach (var g in ground) g.Sprite.SetLevel(LevelAt(g.X, g.Y));
+            foreach (var p in placed) p.Sprite.SetLevel(LevelAt(p.X, p.Y));
             for (int y = 0; y < region.height; y++)
             for (int x = 0; x < region.width; x++)
                 ColorTile(x, y);
         }
 
-        public void SetTarget(int x, int y, bool visible)
+        float LevelAt(float x, float y) { return session.Color.LevelAt(x, y, shownRadius); }
+
+        // size: số ô mỗi cạnh của khung, 3 = khung kỹ năng 3x3
+        public void SetTarget(int x, int y, bool visible, int size = 1)
         {
             frame.enabled = visible;
             frame.transform.localPosition = new Vector3(x + 0.5f, y + 0.5f, 0f);
+            frame.transform.localScale = new Vector3(size, size, 1f);
+        }
+
+        // Bóng mờ của công trình sắp đặt: xanh = đặt được, đỏ = không
+        public void ShowGhost(BuildingDef def, int x, int y, bool ok)
+        {
+            ghost.enabled = true;
+            ghost.sprite = art.Building(def.id).Color;
+            ghost.color = ok ? new Color(0.65f, 1f, 0.65f, 0.7f) : new Color(1f, 0.45f, 0.45f, 0.7f);
+            ghost.transform.localPosition = new Vector3(x + def.width / 2f, y, 0f);
+            ghost.sortingOrder = OrderAt(y) + 3;
+        }
+
+        public void HideGhost() { ghost.enabled = false; }
+
+        void RefreshPlaced()
+        {
+            foreach (var p in placed) p.Sprite.Destroy();
+            placed.Clear();
+            foreach (var b in session.World.Buildings)
+            {
+                var def = session.Buildings.Def(b);
+                AddPlaced(b.nightsLeft > 0 ? art.Scaffold : art.Building(b.id, session.Buildings.IsDamaged(b)), b.x + def.width / 2f, b.y, OrderAt(b.y + 0.1f));
+            }
+            foreach (var prop in session.World.Props)
+                if (prop.kind == PropKinds.FinnTrap) AddPlaced(art.FinnTrap, prop.x + 0.5f, prop.y, OrderAt(prop.y));
+                else AddPlaced(prop.kind == PropKinds.BootTrack ? art.BootTrack : art.BeastTrack, prop.x + 0.5f, prop.y + 0.5f, ShadowOrder - 10);
+        }
+
+        void AddPlaced(ArtPair sprite, float x, float y, int order)
+        {
+            var dual = new DualSprite("Placed", root, x, y, order);
+            dual.SetArt(sprite);
+            dual.SetLevel(LevelAt(x, y));
+            placed.Add(new Lit { Sprite = dual, X = x, Y = y });
+        }
+
+        void UpdateVillagers()
+        {
+            foreach (var def in session.Villagers.Met)
+            {
+                DualSprite sprite;
+                if (!villagers.TryGetValue(def.id, out sprite))
+                {
+                    villagers[def.id] = sprite = new DualSprite("Villager", root, 0f, 0f, 0);
+                    MakeShadow(art.Shadow, sprite.Root.transform, 0f, 0.06f);
+                    lookingLeft[def.id] = false;
+                }
+                sprite.Root.SetActive(!session.Villagers.IsAway(def.id));
+                var w = session.Villagers.WalkerOf(def.id);
+                bool side = Mathf.Abs(w.DirX) >= Mathf.Abs(w.DirY);
+                if (w.Walking && side) lookingLeft[def.id] = w.DirX < 0f;
+                int dir = !w.Walking ? 0 : side ? 2 : w.DirY > 0f ? 1 : 0;
+                sprite.SetArt(art.Villager(def.id)[dir, w.Walking ? 1 + (int)(Time.time * 6f) % 2 : 0]);
+                sprite.FlipX = dir == 2 && lookingLeft[def.id];
+                sprite.SetPosition(w.X, w.Y - 0.15f);
+                sprite.Order = OrderAt(w.Y - 0.15f);
+                sprite.SetLevel(LevelAt(w.X, w.Y));
+            }
+        }
+
+        void UpdateAnimals()
+        {
+            var alive = new HashSet<object>();
+            foreach (var a in session.Animals.Wild)
+            {
+                var sprite = Moving(a, alive, art.Animal(a.Def.id));
+                float hop = a.Walking ? Mathf.Abs(Mathf.Sin(Time.time * 11f)) * 0.12f : 0f;
+                if (a.DirX != 0f) sprite.FlipX = a.DirX < 0f;
+                sprite.SetPosition(a.X, a.Y - 0.2f + hop);
+                sprite.Order = OrderAt(a.Y - 0.2f);
+                sprite.SetLevel(LevelAt(a.X, a.Y));
+            }
+            foreach (var arrow in session.Animals.Arrows)
+            {
+                var sprite = Moving(arrow, alive, art.Arrow);
+                sprite.SetPosition(arrow.X, arrow.Y);
+                sprite.SetAngle(Mathf.Atan2(arrow.DirY, arrow.DirX) * Mathf.Rad2Deg);
+                sprite.Order = OrderAt(arrow.Y - 0.6f);
+                sprite.SetLevel(1f);
+            }
+            var gone = new List<object>();
+            foreach (var key in moving.Keys) if (!alive.Contains(key)) gone.Add(key);
+            foreach (var key in gone) { moving[key].Destroy(); moving.Remove(key); }
+        }
+
+        DualSprite Moving(object key, HashSet<object> alive, ArtPair sprite)
+        {
+            alive.Add(key);
+            DualSprite dual;
+            if (moving.TryGetValue(key, out dual)) return dual;
+            moving[key] = dual = new DualSprite("Moving", root, 0f, 0f, 0);
+            dual.SetArt(sprite);
+            return dual;
         }
 
         public void Update(float dt, Facing facing, bool walking)
@@ -188,6 +298,9 @@ namespace Huewood.Game
             player.SetPosition(px, py - 0.15f);
             player.Order = OrderAt(py - 0.15f);
             player.SetLevel(session.Color.LevelAt(px, py, shownRadius));
+
+            UpdateVillagers();
+            UpdateAnimals();
 
             // Mèo luôn có màu
             cat.SetArt(art.Cat[Time.time % 3.4f > 3.2f ? 1 : 0]);
