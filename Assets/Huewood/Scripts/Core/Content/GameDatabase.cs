@@ -20,6 +20,8 @@ namespace Huewood.Core
         public IReadOnlyList<AnimalDef> Animals { get; private set; }
         public IReadOnlyList<DifficultyDef> Difficulties { get; private set; }
         public IReadOnlyList<QuestDef> Quests { get; private set; }
+        public IReadOnlyList<GachaRewardDef> GachaRewards { get; private set; }
+        public IReadOnlyList<CostumeDef> Costumes { get; private set; }
         public IReadOnlyList<DialogueScene> Scenes { get; private set; }
 
         readonly Dictionary<string, ItemDef> items;
@@ -31,6 +33,7 @@ namespace Huewood.Core
         readonly Dictionary<string, VillagerDef> villagers;
         readonly Dictionary<string, AnimalDef> animals;
         readonly Dictionary<string, QuestDef> quests;
+        readonly Dictionary<string, CostumeDef> costumes;
         readonly List<string> errors = new List<string>();
 
         public GameDatabase(GameContent c)
@@ -47,6 +50,8 @@ namespace Huewood.Core
             Animals = c.Animals.ToList();
             Difficulties = c.Difficulties.OrderBy(d => d.order).ToList();
             Quests = c.Quests.OrderBy(q => q.order).ToList();
+            GachaRewards = c.GachaRewards.OrderBy(g => g.tier).ThenBy(g => g.order).ToList();
+            Costumes = c.Costumes.ToList();
             Scenes = c.Scenes.ToList();
 
             items = Index("Vật phẩm", Items, i => i.id);
@@ -58,6 +63,8 @@ namespace Huewood.Core
             villagers = Index("Dân làng", Villagers, v => v.id);
             animals = Index("Thú rừng", Animals, a => a.id);
             quests = Index("Nhiệm vụ", Quests, q => q.id);
+            costumes = Index("Trang phục", Costumes, x => x.id);
+            Index("Phần thưởng", GachaRewards, g => g.id);
             Index("Công thức", Recipes, r => r.id);
             Index("Độ khó", Difficulties, d => d.id);
             Index("Cảnh", Scenes, x => x.Id);
@@ -72,6 +79,7 @@ namespace Huewood.Core
         public BuildingDef Building(string id) { return Find(buildings, id); }
         public VillagerDef Villager(string id) { return Find(villagers, id); }
         public AnimalDef Animal(string id) { return Find(animals, id); }
+        public CostumeDef Costume(string id) { return Find(costumes, id); }
         public QuestDef Quest(string id) { return Find(quests, id); }
 
         // Id lạ thì trả về mức trung bình
@@ -113,6 +121,7 @@ namespace Huewood.Core
                 check(Item(c.seedItemId) != null, who + ": không có hạt giống \"" + c.seedItemId + "\".");
                 check(Item(c.produceItemId) != null, who + ": không có vật phẩm thu hoạch \"" + c.produceItemId + "\".");
                 check(c.days > 0 && c.yield > 0, who + ": days và yield phải lớn hơn 0.");
+                check(c.regrowDays >= 0 && c.regrowDays < c.days, who + ": regrowDays phải nhỏ hơn days.");
             }
             foreach (var n in Nodes)
             {
@@ -162,9 +171,19 @@ namespace Huewood.Core
                 string who = "Công trình \"" + b.id + "\"";
                 check(Item(b.id) != null, who + ": không có vật phẩm cùng id.");
                 check(b.width > 0 && b.height > 0, who + ": kích thước phải lớn hơn 0.");
+                check(string.IsNullOrEmpty(b.replaces) || Building(b.replaces) != null, who + ": không có công trình \"" + b.replaces + "\" để dựng lên.");
                 check(b.durability == 0 || Item(b.repairItemId) != null, who + ": không có vật phẩm để sửa.");
             }
-            foreach (var v in Villagers) checkItems("Dân làng \"" + v.id + "\"", v.huntRewards);
+            foreach (var v in Villagers)
+            {
+                checkItems("Dân làng \"" + v.id + "\"", v.huntRewards);
+                check(string.IsNullOrEmpty(v.favoriteItemId) || Item(v.favoriteItemId) != null, "Dân làng \"" + v.id + "\": không có món thích \"" + v.favoriteItemId + "\".");
+            }
+            foreach (var c in Costumes) check(Villager(c.villagerId) != null, "Trang phục \"" + c.id + "\": không có dân làng \"" + c.villagerId + "\".");
+            foreach (var g in GachaRewards)
+                check(g.count > 0 && (g.seasonSeeds || Item(g.itemId) != null || Costume(g.costumeId) != null), "Phần thưởng \"" + g.id + "\": chưa ghi món nào.");
+            foreach (GachaTier tier in Enum.GetValues(typeof(GachaTier)))
+                check(GachaRewards.Count == 0 || GachaRewards.Any(g => g.tier == tier), "Vé may mắn: bậc " + tier + " chưa có phần thưởng nào.");
             foreach (var a in Animals) checkItems("Thú rừng \"" + a.id + "\"", a.drops);
             foreach (var d in Difficulties) check(d.raidMinDays <= d.raidMaxDays && (d.raidMinDays == 0 || d.raidMinDays >= 2), "Độ khó \"" + d.id + "\": raidMinDays phải từ 2 trở lên và không quá raidMaxDays.");
             foreach (var q in Quests)

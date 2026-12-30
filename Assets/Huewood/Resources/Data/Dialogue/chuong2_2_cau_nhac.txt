@@ -1,0 +1,46 @@
+# Câu nhắc của mèo trong Chương 2. Chỉ hiện một lần, không dừng game.
+
+=== nhac_giao_viec
+hint: yes
+when: open_p2_1
+Mèo: Họ muốn giúp. Bạn không phải làm hết mọi việc, thói quen đó để lại văn phòng đi.
+
+=== nhac_don_tuan
+hint: yes
+when: first_order
+Mèo: Tuần này ta thèm ba món. Có thì ta trả gấp đôi, không có thì thôi, ta giận chừng năm phút.
+
+=== nhac_ve_dau_tien
+hint: yes
+when: open_p2_3
+Mèo: Bốc một vé đi, vé này ta mời. Trong đó không có thứ gì bạn buộc phải có đâu.
+
+=== nhac_tang_qua
+hint: yes
+when: open_p2_4
+Mèo: Tặng quà thì nhớ xem họ thích gì. Ta thích cá, nhân tiện nói vậy thôi.
+
+=== nhac_thieu_phan_an
+hint: yes
+when: village_hungry
+Mèo: Hôm nay có người chưa ăn. Họ nghỉ một bữa làm, không ai đi đâu cả.
+
+=== nhac_mua_ha
+hint: yes
+when: season_summer
+Mèo: Nắng rồi. Cà chua với ngô chịu nắng, còn ta thì không.
+
+=== nhac_mua_thu
+hint: yes
+when: season_autumn
+Mèo: Lá đổi màu. Lâu lắm rồi ta mới lại nói được câu đó.
+
+=== nhac_mua_dong
+hint: yes
+when: season_winter
+Mèo: Đất nghỉ, bạn cũng nghỉ bớt đi. Còn cải thảo là chịu lạnh.
+
+=== nhac_mua_xuan
+hint: yes
+when: season_spring
+Mèo: Tròn một năm. Bạn trông khác hôm mới tới nhiều đấy.

@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 32dadf41da63ea48f6a53d782ebb0e0c, type: 3}
+  m_Name: hazel
+  m_EditorClassIdentifier: 
+  def:
+    id: "hazel"
+    name: "Hazel"
+    title: "Ph\u00f9 th\u1ee7y, Alchemist"
+    order: 4
+    passive: 5
+    passiveAmount: 1
+    passiveText: "Herb Lore: nh\u1eb7t th\u1ea3o d\u01b0\u1ee3c \u0111\u01b0\u1ee3c g\u1ea5p \u0111\u00f4i."
+    active: 5
+    usesPerDay: 1
+    activeFromLevel: 3
+    activeName: "Transmute"
+    activeText: "\u0110\u1ed5i 10 t\u00e0i nguy\u00ean th\u01b0\u1eddng l\u1ea5y 1 t\u00e0i nguy\u00ean hi\u1ebfm."
+    huntRewards: []
+    job: 7
+    favoriteItemId: "night_bell"
+    morningLine: "S\u00e1ng r\u1ed3i \u00e0? Ti\u1ebfc nh\u1ec9."
+    dayLine: "B\u1ea1n gi\u1eabm l\u00ean thu\u1ed1c c\u1ee7a t\u00f4i r\u1ed3i. Kh\u00f4ng sao, n\u00f3 m\u1ecdc l\u1ea1i."
+    eveningLine: "T\u00f4i ch\u1ec9 gh\u00e9 m\u1ed9t l\u00e1t. Nh\u01b0 m\u1ecdi t\u1ed1i."
+    likedLine: "H\u1eebm. T\u00f4i s\u1ebd kh\u00f4ng tr\u1ea3 l\u1ea1i \u0111\u00e2u."
+    hungryLine: "T\u00f4i \u1edf nh\u00e0. \u0110\u1eebng lo, t\u00f4i kh\u00f4ng u\u1ed1ng thu\u1ed1c thay c\u01a1m."
+    waitX: -7
+    waitY: -1
+    hairColor: "3E3450"
+    skinColor: "EBC7AE"
+    clothColor: "6B4E8C"
+    accentColor: "A7D36A"
+    pointedEars: 0
+    wolfEars: 0
+    hatColor: "4A3568"
+    pointedHat: 1
+  sprite: {fileID: 0}

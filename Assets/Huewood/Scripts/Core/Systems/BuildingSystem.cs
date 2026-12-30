@@ -28,13 +28,31 @@ namespace Huewood.Core
         // Ô góc dưới bên trái khi người chơi nhắm vào ô (x, y): công trình lớn mọc ra phía xa người chơi
         public void Origin(BuildingDef def, int x, int y, out int originX, out int originY)
         {
+            var site = Site(def);
+            if (site != null) { originX = site.x; originY = site.y; return; }
             originX = x > player.TileX ? x : x < player.TileX ? x - def.width + 1 : x - def.width / 2;
             originY = y < player.TileY ? y - def.height + 1 : y;
+        }
+
+        // Công trình phải dựng lên trên một công trình khác thì đây là chỗ đó. null = không cần, hoặc chưa có.
+        BuildingState Site(BuildingDef def)
+        {
+            if (string.IsNullOrEmpty(def.replaces)) return null;
+            foreach (var b in world.Buildings) if (b.id == def.replaces && b.nightsLeft == 0) return b;
+            return null;
+        }
+
+        string WhyNotOnSite(BuildingDef def, BuildingState site)
+        {
+            if (site == null) return "Cần có " + db.Item(def.replaces).name.ToLower() + " trước.";
+            bool near = player.TileX >= site.x - 3 && player.TileX < site.x + def.width + 3 && player.TileY >= site.y - 3 && player.TileY < site.y + def.height + 3;
+            return near ? null : "Lại gần " + db.Item(def.replaces).name.ToLower() + " rồi hãy dựng.";
         }
 
         // Lý do không đặt được, null = đặt được. moving: công trình đang dời, không tự vướng chính nó.
         public string WhyNot(BuildingDef def, int x, int y, BuildingState moving)
         {
+            if (moving == null && !string.IsNullOrEmpty(def.replaces)) return WhyNotOnSite(def, Site(def));
             for (int ty = y; ty < y + def.height; ty++)
             for (int tx = x; tx < x + def.width; tx++)
             {
@@ -62,6 +80,8 @@ namespace Huewood.Core
         // Chỉ để thử game: dựng xong ngay, không cần món đó trong túi
         internal bool PlaceFinished(BuildingDef def, int x, int y)
         {
+            var site = Site(def);
+            if (site != null) { Add(def, site.x, site.y, 0); return true; }
             if (WhyNot(def, x, y, null) != null) return false;
             Add(def, x, y, 0);
             return true;
@@ -70,12 +90,14 @@ namespace Huewood.Core
         void Add(BuildingDef def, int x, int y, int nights)
         {
             Clear(def, x, y);
+            var site = Site(def);
+            if (site != null) world.RegionState.buildings.Remove(site);
             world.RegionState.buildings.Add(new BuildingState
             {
                 uid = ++world.RegionState.lastBuildingId, id = def.id, x = x, y = y, hp = def.durability, nightsLeft = nights,
             });
             Changed();
-            if (nights > 0) events.Say("Đã dựng khung. Ngủ một đêm là xong.");
+            if (nights > 0) events.Say("Đã dựng khung. Ngủ " + (nights == 1 ? "một đêm" : nights + " đêm") + " là xong.");
             else story.Set("built_" + def.id);
         }
 
@@ -93,7 +115,9 @@ namespace Huewood.Core
         // Lý do không cất vào túi được, null = được
         public string WhyNotPickUp(BuildingState b)
         {
-            if (Def(b).kind == BuildingKind.House) return "Nhà thì chỉ dời được thôi.";
+            var kind = Def(b).kind;
+            if (kind == BuildingKind.House || kind == BuildingKind.Foundation || kind == BuildingKind.Hall) return "Công trình này chỉ dời được thôi.";
+            if (b.nightsLeft > 0) return "Đang dựng dở.";
             if (b.items.Count > 0) return "Lấy hết đồ trong rương ra đã.";
             if (Def(b).durability > 0 && b.hp < Def(b).durability) return "Sửa lại rồi hãy cất.";
             return inventory.HasRoom(b.id, 1) ? null : InventorySystem.FullMessage;
@@ -143,6 +167,25 @@ namespace Huewood.Core
             if (b.hp == 0) world.RegionState.buildings.Remove(b);
             events.Publish(new BuildingsChanged());
             return b.hp == 0;
+        }
+
+        // Công trình đang dựng dở, null = không có
+        public BuildingState Unfinished { get { foreach (var b in world.Buildings) if (b.nightsLeft > 0) return b; return null; } }
+
+        internal void FinishNow(BuildingState b)
+        {
+            b.nightsLeft = 0;
+            story.Set("built_" + b.id);
+            Changed();
+        }
+
+        // Oliver sửa mọi hàng rào bị hỏng. Trả về số đoạn đã sửa.
+        internal int RepairAll()
+        {
+            int count = 0;
+            foreach (var b in world.Buildings) if (IsDamaged(b)) { b.hp = Def(b).durability; count++; }
+            if (count > 0) events.Publish(new BuildingsChanged());
+            return count;
         }
 
         void BuildOvernight()

@@ -39,4 +39,10 @@ MonoBehaviour:
     accentColor: "4B3A34"
     pointedEars: 0
     wolfEars: 1
+    job: 4
+    favoriteItemId: "onion_meat"
+    eveningLine: "Gh\u1ebf n\u00e0y quay ra c\u1eeda. T\u1ed1t."
+    likedLine: "Ngon. C\u1ea3m \u01a1n."
+    hungryLine: "Kh\u00f4ng sao. Mai t\u00ednh."
+    activeFromLevel: 1
   sprite: {fileID: 0}

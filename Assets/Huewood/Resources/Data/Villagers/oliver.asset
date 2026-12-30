@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 32dadf41da63ea48f6a53d782ebb0e0c, type: 3}
+  m_Name: oliver
+  m_EditorClassIdentifier: 
+  def:
+    id: "oliver"
+    name: "Oliver"
+    title: "Con ng\u01b0\u1eddi, Artificer"
+    order: 2
+    passive: 3
+    passiveAmount: 20
+    passiveText: "Blueprint: x\u00e2y t\u1ed1n \u00edt h\u01a1n 20% g\u1ed7 v\u00e0 \u0111\u00e1."
+    active: 3
+    usesPerDay: 1
+    activeFromLevel: 3
+    activeName: "Quick Build"
+    activeText: "Ho\u00e0n th\u00e0nh ngay m\u1ed9t c\u00f4ng tr\u00ecnh \u0111ang d\u1ef1ng d\u1edf."
+    huntRewards: []
+    job: 5
+    favoriteItemId: "roast_potato"
+    morningLine: "H\u00e0ng r\u00e0o ph\u00eda kia h\u01a1i nghi\u00eang. T\u00f4i ch\u1ec9 n\u00f3i v\u1eady th\u00f4i."
+    dayLine: "\u0110o hai l\u1ea7n, c\u1eaft m\u1ed9t l\u1ea7n."
+    eveningLine: "M\u00e1i kh\u00f4ng d\u1ed9t. T\u00f4i vui c\u1ea3 t\u1ed1i."
+    likedLine: "B\u1ea1n nh\u1edb l\u00e0 t\u00f4i th\u00edch m\u00f3n n\u00e0y \u00e0?"
+    hungryLine: "B\u1ee5ng \u0111\u00f3i th\u00ec tay \u0111o l\u1ec7ch, t\u00f4i ngh\u1ec9 m\u1ed9t h\u00f4m."
+    waitX: 0
+    waitY: -4
+    hairColor: "7A4B2E"
+    skinColor: "EFC39C"
+    clothColor: "4F7CA8"
+    accentColor: "D9A441"
+    pointedEars: 0
+    wolfEars: 0
+    hatColor: ""
+    pointedHat: 0
+  sprite: {fileID: 0}

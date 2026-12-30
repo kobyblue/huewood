@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3ac1e04bbb67e941df00e75b41cd57ff, type: 3}
+  m_Name: herb_tea
+  m_EditorClassIdentifier: 
+  def:
+    id: "herb_tea"
+    name: "Tr\u00e0 th\u1ea3o m\u1ed9c"
+    category: 5
+    order: 251
+    buyPrice: 0
+    sellPrice: 25
+    description: "U\u1ed1ng l\u00fac c\u00f2n n\u00f3ng."
+    isBow: 0
+    extraBagSlots: 0
+    energy: 10
+  icon: {fileID: 0}

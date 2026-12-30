@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3ac1e04bbb67e941df00e75b41cd57ff, type: 3}
+  m_Name: herb
+  m_EditorClassIdentifier: 
+  def:
+    id: "herb"
+    name: "Th\u1ea3o d\u01b0\u1ee3c"
+    category: 2
+    order: 205
+    buyPrice: 0
+    sellPrice: 10
+    description: "M\u1ecdc trong r\u1eebng m\u1ed7i s\u00e1ng. D\u00f9ng pha tr\u00e0 v\u00e0 n\u1ea5u thu\u1ed1c."
+    isBow: 0
+    extraBagSlots: 0
+    commonResource: 1
+  icon: {fileID: 0}

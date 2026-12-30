@@ -105,6 +105,34 @@ namespace Huewood.Core
             return best < int.MaxValue;
         }
 
+        // Các ô đi bộ tới được từ chỗ thức dậy, không tính cổng và rào
+        public bool[] Reachable()
+        {
+            int w = Region.width;
+            var seen = new bool[w * Region.height];
+            var queue = new Queue<int>();
+            int start = (Region.treeY - 1) * w + Region.treeX;
+            seen[start] = true;
+            queue.Enqueue(start);
+            while (queue.Count > 0)
+            {
+                int i = queue.Dequeue();
+                for (int d = 0; d < 4; d++)
+                {
+                    int x = i % w + (d == 0 ? 1 : d == 1 ? -1 : 0), y = i / w + (d == 2 ? 1 : d == 3 ? -1 : 0);
+                    if (IsBlocked(x, y) || seen[y * w + x]) continue;
+                    seen[y * w + x] = true;
+                    queue.Enqueue(y * w + x);
+                }
+            }
+            return seen;
+        }
+
+        public void RemoveProp(PropState prop)
+        {
+            if (RegionState.props.Remove(prop)) events.Publish(new PropsChanged());
+        }
+
         // Gọi sau mỗi lần sửa một ô, để phần hình vẽ lại ô đó
         public void NotifyChanged(int x, int y) { events.Publish(new TileChanged { X = x, Y = y }); }
     }
@@ -114,6 +142,13 @@ namespace Huewood.Core
         public const string BootTrack = "boot_track";     // dấu ủng của Finn
         public const string BeastTrack = "beast_track";   // dấu chân thú lớn
         public const string FinnTrap = "finn_trap";       // Finn kẹt trong bẫy
-        public static bool IsSolid(string kind) { return kind == FinnTrap; }
+        public const string Mushroom = "mushroom";        // ba loại này trùng id vật phẩm, hái được
+        public const string Herb = "herb";
+        public const string NightBell = "night_bell";
+        public const string Traveler = "traveler";        // lữ khách đói, cạnh cửa hàng
+        public const string HazelCamp = "hazel_camp";     // người hái thuốc ở bìa rừng
+
+        public static bool IsSolid(string kind) { return kind == FinnTrap || kind == Traveler || kind == HazelCamp; }
+        public static bool IsForage(string kind) { return kind == Mushroom || kind == Herb || kind == NightBell; }
     }
 }

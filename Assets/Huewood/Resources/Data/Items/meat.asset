@@ -22,4 +22,5 @@ MonoBehaviour:
     description: "S\u0103n th\u00fa m\u00e0 c\u00f3. M\u00e8o r\u1ea5t th\u00edch mua."
     isBow: 0
     extraBagSlots: 0
+    villagerFood: 1
   icon: {fileID: 0}

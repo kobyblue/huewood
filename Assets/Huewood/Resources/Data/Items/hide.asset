@@ -19,7 +19,8 @@ MonoBehaviour:
     order: 203
     buyPrice: 0
     sellPrice: 25
-    description: "S\u0103n th\u00fa m\u00e0 c\u00f3. D\u00f9ng l\u00e0m t\u00fai da."
+    description: "S\u0103n th\u00fa m\u00e0 c\u00f3. D\u00f9ng l\u00e0m t\u00fai da v\u00e0 \u00e1o \u1ea5m."
     isBow: 0
     extraBagSlots: 0
+    rareResource: 1
   icon: {fileID: 0}

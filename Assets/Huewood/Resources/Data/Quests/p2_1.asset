@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0046f470930fbcacf6a2c2cd1f75171d, type: 3}
+  m_Name: p2_1
+  m_EditorClassIdentifier: 
+  def:
+    id: "p2_1"
+    code: "P2-1"
+    name: "Chia vi\u1ec7c"
+    order: 31
+    side: 1
+    needsRaids: 0
+    lastObjectiveIsEnough: 0
+    requires:
+    - "done_c2_2"
+    objectives:
+    - kind: 0
+      target: "work_done"
+      count: 1
+      text: "Giao vi\u1ec7c cho 1 d\u00e2n l\u00e0ng r\u1ed3i ng\u1ee7 t\u1edbi s\u00e1ng"
+    rewards: []
+    rewardSeasonSeeds: 5
+    rewardTickets: 0
+    rewardText: "5 h\u1ea1t gi\u1ed1ng trong m\u00f9a"

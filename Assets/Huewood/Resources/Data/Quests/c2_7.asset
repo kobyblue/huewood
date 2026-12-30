@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0046f470930fbcacf6a2c2cd1f75171d, type: 3}
+  m_Name: c2_7
+  m_EditorClassIdentifier: 
+  def:
+    id: "c2_7"
+    code: "C2-7"
+    name: "D\u1ef1ng s\u1ea3nh chung"
+    order: 27
+    side: 0
+    needsRaids: 0
+    lastObjectiveIsEnough: 0
+    requires:
+    - "done_c2_2"
+    objectives:
+    - kind: 1
+      target: "built_hall"
+      count: 1
+      text: "D\u1ef1ng s\u1ea3nh tr\u00ean m\u00f3ng (500 xu, 72 g\u1ed7, 16 \u0111\u00e1)"
+    rewards: []
+    rewardSeasonSeeds: 0
+    rewardTickets: 0
+    rewardText: "D\u00e2n l\u00e0ng t\u1edbi s\u1ea3nh t\u1eeb 19 gi\u1edd"

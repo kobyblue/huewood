@@ -18,14 +18,26 @@ namespace Huewood.Core
             scenes = s.Db.Scenes;
             s.Events.Subscribe<ItemAdded>(e => s.Story.Set("got_" + e.Item.id));
             s.Events.Subscribe<Fainted>(_ => s.Story.Set(StoryFlags.HasFainted));
-            s.Events.Subscribe<CounterChanged>(_ => s.State.story.busyDay = s.Clock.Day);
+            s.Events.Subscribe<CounterChanged>(e =>
+            {
+                s.State.story.busyDay = s.Clock.Day;
+                if (e.Key == StoryCounters.TravelerDish) for (int i = 1; i <= s.Story.Count(e.Key); i++) s.Story.Set(StoryCounters.TravelerDish + "_" + i);
+            });
             s.Events.Subscribe<TileChanged>(_ => s.State.story.busyDay = s.Clock.Day);
-            s.Events.Subscribe<FlagSet>(e => { if (e.Flag == StoryFlags.FinnRescued) ClearFinnTrap(); });
+            s.Events.Subscribe<FlagSet>(e =>
+            {
+                if (e.Flag == StoryFlags.FinnRescued) ClearFinnTrap();
+                if (e.Flag == "met_rosie") s.World.RemoveProps(PropKinds.Traveler);
+                if (e.Flag == StoryFlags.FinnCured) s.World.RemoveProps(PropKinds.HazelCamp);
+            });
+            // Bản lưu từ trước khi có mùa: đã thu hoạch thì tính là thu trong mùa Xuân
+            if (s.Color.Harvested > 0 && !s.Story.Has("harvest_spring")) s.Story.Set("harvest_spring");
             s.Events.Subscribe<DayStarted>(e =>
             {
                 int busy = s.State.story.busyDay;
                 if (busy > 0 && busy < e.Day - 1) s.Story.Set(StoryFlags.IdleDay);
                 FindFinnWhenReady(e.Day);
+                StartChapterTwo(e.Day);
             });
         }
 
@@ -133,6 +145,68 @@ namespace Huewood.Core
                 if (!s.World.IsFree(x, y) && s.World.NearestFree(x, y, out fx, out fy)) { x = fx; y = fy; }
                 s.World.AddProp(PropKinds.BootTrack, n, x, y);
             }
+        }
+
+        // ---------- Chương 2 ----------
+
+        void StartChapterTwo(int day)
+        {
+            if (s.Clock.SeasonDay == 1) s.Story.Set("season_" + Seasons.Id(s.Clock.Season));
+            if (!s.Story.Has(StoryFlags.ChapterOneDone)) return;
+            s.Story.Set(StoryFlags.ChapterTwoStart);
+            if (day > s.Db.Balance.seasonDays) s.Story.Set(StoryFlags.SecondSeason);
+            if (s.Clock.Year > 1) s.Story.Set(StoryFlags.SecondYear);
+
+            // Hai ngày sau khi người trước dọn vào thì chuyện tiếp theo tới
+            if (s.Villagers.DaysAtHome("oliver") >= 2 && !s.Story.Has(StoryFlags.HungryTraveler))
+            {
+                PlaceVisitor(PropKinds.Traveler, s.World.Region.catX + 2, s.World.Region.catY - 1);
+                s.Story.Set(StoryFlags.HungryTraveler);
+            }
+            if (s.Villagers.DaysAtHome("rosie") >= 2 && s.Villagers.HasHome("finn") && !s.Story.Has(StoryFlags.FinnSick))
+            {
+                PlaceHazel();
+                s.Story.Set(StoryFlags.FinnSick);
+            }
+        }
+
+        void PlaceVisitor(string kind, int x, int y)
+        {
+            int fx, fy;
+            if (!s.World.IsFree(x, y) && s.World.NearestFree(x, y, out fx, out fy)) { x = fx; y = fy; }
+            s.World.AddProp(kind, 1, x, y);
+        }
+
+        // Hazel dựng nồi ở bìa rừng: ô đi tới được, sát rừng rậm, gần ngang Cây Mẹ
+        void PlaceHazel()
+        {
+            var r = s.World.Region;
+            var reach = s.World.Reachable();
+            int best = -1, bestScore = int.MaxValue;
+            for (int i = 0; i < reach.Length; i++)
+            {
+                int x = i % r.width, y = i / r.width;
+                bool edge = x <= r.borderSize + 1 || x >= r.width - r.borderSize - 2 || y <= r.borderSize + 1;
+                if (!reach[i] || !edge || !s.World.IsFree(x, y) || s.World.Tile(x, y).tilled || s.World.IsDoorstep(x, y)) continue;
+                int score = Math.Abs(y - r.treeY + 3);
+                if (score >= bestScore) continue;
+                bestScore = score;
+                best = i;
+            }
+            if (best >= 0) s.World.AddProp(PropKinds.HazelCamp, 1, best % r.width, best / r.width);
+            else PlaceVisitor(PropKinds.HazelCamp, r.borderSize + 1, r.treeY - 3);
+        }
+
+        // Đưa một món cho lữ khách. Phải là món khác các lần trước.
+        public bool WantsDish(ItemDef item) { return item.category == ItemCategory.Food && item.energy > 0 && !s.Story.Has("served_" + item.id); }
+
+        public bool ServeDish(ItemDef item)
+        {
+            if (!WantsDish(item) || !s.Inventory.TryRemove(item.id, 1)) return false;
+            s.Story.Set("served_" + item.id);
+            s.Story.Add(StoryCounters.TravelerDish, 1);
+            s.Events.Play(Sound.Gift);
+            return true;
         }
 
         void Overgrow(int x, int y)

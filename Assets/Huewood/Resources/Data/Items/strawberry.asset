@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3ac1e04bbb67e941df00e75b41cd57ff, type: 3}
+  m_Name: strawberry
+  m_EditorClassIdentifier: 
+  def:
+    id: "strawberry"
+    name: "D\u00e2u t\u00e2y"
+    category: 0
+    order: 4
+    buyPrice: 0
+    sellPrice: 60
+    description: "N\u00f4ng s\u1ea3n m\u00f9a Xu\u00e2n. C\u00e2y ra qu\u1ea3 4 ng\u00e0y m\u1ed9t l\u1ea7n."
+    isBow: 0
+    extraBagSlots: 0
+  icon: {fileID: 0}

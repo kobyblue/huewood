@@ -18,6 +18,26 @@ namespace Huewood.Core
         public float Minutes { get { return state.minutes; } }
         public float Hour { get { return state.minutes / 60f; } }
 
+        // ---------- Mùa ----------
+
+        public Season Season { get { return (Season)((state.day - 1) / balance.seasonDays % Seasons.Count); } }
+        public int SeasonDay { get { return (state.day - 1) % balance.seasonDays + 1; } }
+        public int Year { get { return (state.day - 1) / (balance.seasonDays * Seasons.Count) + 1; } }
+        public int DaysLeftInSeason { get { return balance.seasonDays - SeasonDay; } }
+        public bool IsWeekStart { get { return (SeasonDay - 1) % 7 == 0; } }
+
+        public bool IsEvening { get { return Hour >= balance.eveningHour; } }
+
+        // Chỉ để thử game: sang sáng ngày đầu tiên của một mùa, bỏ qua các ngày ở giữa
+        internal void JumpTo(Season season)
+        {
+            int year = balance.seasonDays * Seasons.Count, first = (int)season * balance.seasonDays;
+            int day = state.day;
+            do day++; while ((day - 1) % year != first);
+            state.day = day - 1;
+            StartNextDay("Bảng God: sang mùa " + Seasons.Name(season) + ".");
+        }
+
         // Chỉ để thử game: 0 = đứng yên, 1 = bình thường. Không lưu.
         public float Speed = 1f;
 

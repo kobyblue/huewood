@@ -1,0 +1,136 @@
+# Chuyện riêng của 5 dân làng. Đoạn đầu mở ở cấp nghề 2, đoạn cuối ở cấp 4.
+# Nghe xong đoạn cuối thì góc nhà người đó có màu trở lại (mốc <tên>_healed).
+
+# ---------- Willow: bài hát ----------
+
+=== willow_chuyen_1
+talk: willow
+when: willow_level2
+Dẫn truyện: Cơn mưa Willow gọi rơi nhẹ trên ruộng. Cô đứng giữa mưa, môi mấp máy nhưng không có tiếng.
+Bạn: Bạn đang hát à?
+Willow: Không. Tôi đếm nhịp thôi. Đếm thì không ai phải nghe.
+Willow: Ngày trước mỗi sáng có hai người hát cho khu rừng dậy. Tôi hát bè trầm.
+? Còn bè cao?
+    Willow: Bạn xem, mưa tạnh rồi. Ta về thôi.
+? Im lặng nghe mưa
+    Willow: Cảm ơn bạn. Ít người biết đứng yên lắm.
+
+=== willow_chuyen_2
+talk: willow
+when: willow_level4, seen_willow_chuyen_1
+Willow: Bè cao là của em gái tôi.
+Willow: Em mất vào một mùa đông. Sáng hôm sau tôi ra rừng, hát bè của mình, rồi dừng lại chờ tới chỗ em vào.
+Willow: Tôi chờ rất lâu. Từ đó tôi không hát nữa.
+? Bạn có muốn hát lại không? Tôi sẽ nghe.
+    Willow: Sẽ có một khoảng trống ở giữa bài. Bạn đừng thấy lạ nhé, chỗ đó là của em ấy.
+? Bạn dạy tôi bè cao đi.
+    Willow: Bạn sẽ hát sai cho xem. Em ấy cũng từng hát sai, suốt cả mùa hè đầu tiên.
+Dẫn truyện: Willow hát. Giữa bài có một quãng lặng, và cô để yên cho nó lặng. Góc nhà cô có màu trở lại.
+> set willow_healed
+
+# ---------- Finn: ca gác ----------
+
+=== finn_chuyen_1
+talk: finn
+when: finn_level2
+Dẫn truyện: Nửa đêm, Finn đứng ở bìa rừng, bên cạnh là một ngọn đèn đã thắp.
+Bạn: Hôm nay đâu có thú.
+Finn: Tôi biết.
+? Vậy bạn gác cho ai?
+    Finn: Cho ai cần nhìn thấy đèn.
+? Tôi đứng cùng bạn một lát.
+    Finn: Đứng bên trái ấy. Bên phải gió lùa.
+
+=== finn_chuyen_2
+talk: finn
+when: finn_level4, seen_finn_chuyen_1
+Finn: Tôi từng có một bầy. Mười một người. Đêm đó tới ca gác của tôi.
+Finn: Tôi nghe tiếng động dưới suối nên bỏ chỗ đi xem. Chỉ là một con nai.
+Finn: Lúc tôi quay lại thì sương xuống. Chỗ trại không còn ai. Không có máu, không có dấu chân. Họ đi tìm tôi, tôi nghĩ vậy.
+? Nên bạn thắp đèn để họ thấy đường về.
+    Finn: Ừ. Nghe thì ngốc.
+? Hôm bị kẹt bẫy, bạn nghe thấy tiếng họ.
+    Finn: Đêm nào tôi cũng nghe. Hôm đó tôi đi theo thôi.
+Finn: Đêm nay tôi sẽ để đèn ở đó, rồi về ngủ. Đèn không cần người đứng cạnh mới sáng.
+Dẫn truyện: Lần đầu tiên, cửa nhà Finn đóng trước nửa đêm. Góc nhà anh có màu trở lại.
+> set finn_healed
+
+# ---------- Oliver: chiếc nôi ----------
+
+=== oliver_chuyen_1
+talk: oliver
+when: oliver_level2
+Dẫn truyện: Trong căn phòng phía sau nhà Oliver có một tấm vải phủ lên thứ gì đó thấp và cong.
+Oliver: Ấy, phòng đó bừa lắm.
+? Bạn đang đóng gì vậy?
+    Oliver: Một chiếc nôi. Có người đặt. À, không. Không có ai đặt cả.
+? Tôi không nhìn đâu.
+    Oliver: Chỉ là một chiếc nôi thôi mà. Còn thiếu một thanh.
+Oliver: Thanh đó tôi đã gọt mười hai lần. Lần nào cũng lệch.
+
+=== oliver_chuyen_2
+talk: oliver
+when: oliver_level4, seen_oliver_chuyen_1
+Oliver: Thanh gỗ không lệch. Tôi đo rồi, lần nào cũng vừa.
+Oliver: Nếu tôi lắp nó vào thì chiếc nôi xong. Mà nó xong thì tôi phải nói nó là của ai.
+Oliver: Của con tôi. Con tôi không kịp nằm trong đó ngày nào.
+? Bạn không cần phải lắp nó hôm nay.
+    Oliver: Tôi đã nói câu đó với mình bảy năm rồi. Hôm nay tôi muốn thử.
+? Để tôi giữ đầu kia cho bạn.
+    Oliver: Giữ thẳng nhé. Ừ, đúng rồi. Thẳng rồi.
+[item:small_shoe] Oliver: Chiếc giày trong túi bạn... tôi không hỏi đâu. Khi nào bạn muốn đóng cho nó một cái hộp thì tìm tôi.
+Dẫn truyện: Thanh gỗ vào khớp, không một tiếng kêu. Góc nhà Oliver có màu trở lại.
+> set oliver_healed
+
+# ---------- Rosie: vị ----------
+
+=== rosie_chuyen_1
+talk: rosie
+when: rosie_level2
+Dẫn truyện: Nồi canh hôm nay mặn chát. Rosie ăn hết bát, mặt vẫn tươi.
+Rosie: Ngon không? Mình thấy ngon lắm!
+? Hơi mặn một chút.
+    Rosie: À, ừ! Mặn. Mình cố ý đấy, trời lạnh mà.
+? Rosie, bạn có nếm thấy gì không?
+    Rosie: Có chứ! Mình thấy nóng.
+Rosie: Đừng nói với ai nhé. Đầu bếp mà vậy thì buồn cười lắm.
+
+=== rosie_chuyen_2
+talk: rosie
+when: rosie_level4, seen_rosie_chuyen_1
+Rosie: Quán nhà mình mở bốn đời. Ngày cuối cùng mình nấu nồi canh của bà, rồi ngồi ăn một mình ở bàn số ba.
+Rosie: Nó chẳng có vị gì. Mình thêm muối, thêm nữa, vẫn không có gì.
+Rosie: Mình là người khóa cửa. Mình chưa kể với ai chuyện đó, mình toàn nói là quán tự đóng.
+? Bạn nấu lại nồi canh đó đi, tôi ăn cùng.
+    Rosie: Vậy phải có hai cái bát. Ngày đó mình chỉ lấy có một.
+? Giữ quán bốn đời là chuyện rất nặng.
+    Rosie: Nặng thật. Ôi, nói ra được nhẹ cả người.
+Rosie: Khoan. Nó hơi khét. Bạn ơi, nó bị khét! Mình nếm thấy rồi!
+Dẫn truyện: Rosie vừa cười vừa khóc, ăn hết nồi canh khét. Góc nhà cô có màu trở lại.
+> set rosie_healed
+
+# ---------- Hazel: lọ thuốc ----------
+
+=== hazel_chuyen_1
+talk: hazel
+when: hazel_level2
+Dẫn truyện: Trên kệ nhà Hazel, lọ nào cũng có hai nhãn. Chỉ một lọ ở góc trong cùng là không có nhãn nào.
+Hazel: Đừng chạm vào lọ đó.
+? Nó là thuốc độc à?
+    Hazel: Tệ hơn. Nó là thuốc gần đúng.
+? Vì sao nó không có nhãn?
+    Hazel: Vì tôi biết rõ nó là gì.
+
+=== hazel_chuyen_2
+talk: hazel
+when: hazel_level4, seen_hazel_chuyen_1
+Hazel: Ở làng cũ có một đứa bé bị sốt, đúng loại sốt của Finn. Đêm đó tôi mệt, và tôi đã pha cho nhanh.
+Hazel: Tôi bỏ hoa vào trước. Đứa bé ngủ ba ngày không dậy. Rồi nó dậy, khỏe mạnh, đòi ăn bánh.
+Hazel: Ba ngày đó đủ để cả làng dọn đồ của tôi ra ngoài cổng. Họ làm vậy là đúng.
+? Đứa bé khỏe lại rồi mà.
+    Hazel: Ừ. Lạ là tôi luôn quên kể đoạn đó.
+? Bạn vẫn giữ lọ thuốc đó.
+    Hazel: Để nhớ là tay mình có thể sai. Nhưng nhớ tới mức không dám cầm thìa thì cũng chẳng cứu được ai.
+Hazel: Đưa tôi cái nhãn. “Bỏ hoa vào trước. Đừng làm vậy.” Thế, giờ nó có ích rồi.
+Dẫn truyện: Hazel tự tay bắc nồi lên bếp và đứng ngay cạnh nó. Góc nhà cô có màu trở lại.
+> set hazel_healed

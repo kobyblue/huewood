@@ -36,12 +36,28 @@ namespace Huewood.Core
         public int Current { get { return state.energy; } }
         public int Max { get { return balance.maxEnergy; } }
 
-        // Mỗi sáng. Ai mang Phước lành thì được thêm một ít.
+        // Mức đầy mỗi sáng. Ai mang Phước lành thì được thêm một ít, có áo ấm thì mùa Đông thêm nữa.
+        public int Full
+        {
+            get
+            {
+                int coat = clock.Season == Season.Winter ? inventory.BestWinterEnergy : 0;
+                return balance.maxEnergy + (story.Has(StoryFlags.SavedChild) ? balance.blessingEnergy : 0) + coat;
+            }
+        }
+
         public void Refill()
         {
-            state.energy = balance.maxEnergy + (story.Has(StoryFlags.SavedChild) ? balance.blessingEnergy : 0);
+            state.energy = Full;
             state.energyRemainder = 0;
             state.warnedExhausted = false;
+        }
+
+        // Ăn uống, hoặc đồ trang trí có hiệu ứng
+        internal void Restore(int amount, int limit)
+        {
+            state.energy = Math.Max(state.energy, Math.Min(limit, state.energy + amount));
+            if (state.energy > 0) state.warnedExhausted = false;
         }
 
         // Dùng nông cụ: tính cả độ mòn ở mức khó

@@ -7,11 +7,13 @@ namespace Huewood.Core
         readonly WorldSystem world;
         readonly InventorySystem inventory;
         readonly EnergySystem energy;
+        readonly ClockSystem clock;
         readonly StorySystem story;
         readonly EventBus events;
 
-        public FarmingSystem(GameDatabase db, WorldSystem world, InventorySystem inventory, EnergySystem energy, StorySystem story, EventBus events)
+        public FarmingSystem(GameDatabase db, WorldSystem world, InventorySystem inventory, EnergySystem energy, ClockSystem clock, StorySystem story, EventBus events)
         {
+            this.clock = clock;
             this.story = story;
             this.db = db;
             this.world = world;
@@ -56,6 +58,7 @@ namespace Huewood.Core
             var t = world.Tile(x, y);
             if (!t.tilled) return events.Fail("Cần cuốc đất trước khi gieo.");
             if (!string.IsNullOrEmpty(t.crop)) return false;
+            if (!crop.GrowsIn(clock.Season)) return events.Fail(crop.name + " chỉ gieo được vào mùa " + crop.SeasonText + ".");
             if (!inventory.TryRemove(crop.seedItemId, 1))
                 return events.Fail("Hết " + db.Item(crop.seedItemId).name.ToLower() + ". Mua thêm ở chỗ mèo nhé.");
             t.crop = crop.id;
@@ -64,19 +67,38 @@ namespace Huewood.Core
             return Done(Sound.Plant, x, y);
         }
 
-        public bool Harvest(int x, int y)
+        public bool Harvest(int x, int y) { return Harvest(x, y, false); }
+
+        // quiet: dân làng thu hộ, không hiện từng dòng và luôn nhận dù túi đầy
+        internal bool Harvest(int x, int y, bool quiet)
         {
             var t = world.Tile(x, y);
             if (!IsRipe(t)) return false;
             var crop = db.Crop(t.crop);
-            if (!inventory.HasRoom(crop.produceItemId, crop.yield)) return events.Fail(InventorySystem.FullMessage);
-            t.crop = "";
-            t.growth = 0;
+            if (!quiet && !inventory.HasRoom(crop.produceItemId, crop.yield)) return events.Fail(InventorySystem.FullMessage);
+            // Cây ra quả nhiều lần thì còn nguyên. Hết mùa của nó thì đây là lần thu cuối.
+            bool again = crop.regrowDays > 0 && crop.GrowsIn(clock.Season);
+            t.growth = again ? crop.days - crop.regrowDays : 0;
+            if (!again) t.crop = "";
             inventory.Add(crop.produceItemId, crop.yield);
-            events.Say("+" + crop.yield + " " + db.Item(crop.produceItemId).name.ToLower());
+            if (!quiet) events.Say("+" + crop.yield + " " + db.Item(crop.produceItemId).name.ToLower());
             events.Publish(new CropHarvested { Crop = crop, Amount = crop.yield });
+            story.Set("harvest_" + Seasons.Id(clock.Season));
             story.Add(StoryCounters.Harvest, 1);
-            return Done(Sound.Harvest, x, y);
+            if (quiet) world.NotifyChanged(x, y);
+            else Done(Sound.Harvest, x, y);
+            return true;
+        }
+
+        // Dân làng gieo lại, dùng hạt trong túi. false = hết hạt hoặc trái mùa.
+        internal bool Replant(CropDef crop, int x, int y)
+        {
+            var t = world.Tile(x, y);
+            if (!t.tilled || !string.IsNullOrEmpty(t.crop) || !crop.GrowsIn(clock.Season) || !inventory.TryRemove(crop.seedItemId, 1)) return false;
+            t.crop = crop.id;
+            t.growth = 0;
+            world.NotifyChanged(x, y);
+            return true;
         }
 
         public bool IsRipe(TileState t)

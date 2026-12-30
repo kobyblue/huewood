@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e0ad244e80e36016231c35a85dce6705, type: 3}
+  m_Name: hall_base
+  m_EditorClassIdentifier: 
+  def:
+    id: "hall_base"
+    order: 12
+    outputItemId: "hall_base"
+    outputAmount: 1
+    outputToolId: ""
+    description: "M\u00f3ng cho s\u1ea3nh chung c\u1ee7a l\u00e0ng."
+    needsBench: 1
+    needsStove: 0
+    money: 0
+    ingredients:
+    - id: "wood"
+      count: 30
+    - id: "stone"
+      count: 15
+    unlockItemId: ""
+    unlockFlag: "hall_blueprint"

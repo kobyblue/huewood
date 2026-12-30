@@ -31,6 +31,8 @@ namespace Huewood.Core
         public string[] requires = new string[0];
         public ObjectiveDef[] objectives = new ObjectiveDef[0];
         public ItemStack[] rewards = new ItemStack[0];
+        public int rewardSeasonSeeds; // số hạt giống của mùa hiện tại
+        public int rewardTickets;     // vé may mắn
         public string rewardText;
     }
 }

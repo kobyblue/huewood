@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e0ad244e80e36016231c35a85dce6705, type: 3}
+  m_Name: pumpkin_cake
+  m_EditorClassIdentifier: 
+  def:
+    id: "pumpkin_cake"
+    order: 68
+    outputItemId: "pumpkin_cake"
+    outputAmount: 1
+    outputToolId: ""
+    description: "H\u1ed3i 50 n\u0103ng l\u01b0\u1ee3ng."
+    needsBench: 0
+    needsStove: 1
+    money: 0
+    ingredients:
+    - id: "pumpkin"
+      count: 1
+    - id: "rice"
+      count: 1
+    unlockItemId: ""
+    unlockFlag: "built_stove"

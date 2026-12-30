@@ -1,0 +1,176 @@
+# Chương 2: Ngôi làng. Cách viết xem README.
+
+# ---------- Cảnh 2.1: Móng đá ----------
+
+=== mong_da
+when: chapter2_start
+Willow: Tối qua Finn ăn cơm một mình, tôi cũng vậy. Nhà cách nhau có mười bước chân.
+Finn: Tôi quen rồi.
+Willow: Tôi có hỏi anh quen chưa đâu.
+Mèo: Các người cần một chỗ ngồi chung. Có mái, có bếp, đủ rộng để ta nằm mà không ai giẫm phải.
+Mèo: Bản thiết kế sảnh chung. Tặng đấy. Đừng kể với ai, ta còn phải buôn bán.
+Hệ thống: Mở công thức: móng sảnh chung.
+> set hall_blueprint
+
+# ---------- Cảnh 2.2: Oliver ----------
+
+=== oliver_toi
+when: built_hall_base, seen_mong_da
+Oliver: Lệch hai ngón tay.
+? Bạn là ai vậy?
+    Oliver: À, xin lỗi. Oliver, thợ mộc. Thấy móng là tôi quên cả chào.
+? Lệch thì sao?
+    Oliver: Thì mười năm nữa cửa sẽ kẹt, và ai đó sẽ phải đứng ngoài mưa. Tôi là Oliver, thợ mộc.
+Oliver: Tôi đi ngang, nghe tiếng đặt đá. Lâu rồi tôi mới nghe có người xây một thứ cho nhiều người cùng dùng.
+Finn: Trong túi anh có gì mà giữ kỹ thế?
+Oliver: Một thanh gỗ. Đồ làm dở thôi.
+Oliver: Cho tôi một chỗ ở, tôi chỉ cho cách cắt ít gỗ hơn mà nhà vẫn vững.
+> meet oliver
+
+# ---------- Cảnh 2.3: Oliver dọn vào ----------
+
+=== oliver_don_vao
+when: oliver_home, seen_oliver_toi
+Oliver: Căn nhà này tốt. Tôi sửa lại cái bản lề rồi, mong bạn không giận.
+Oliver: Từ giờ xây gì cứ đưa tôi xem trước. Bớt được hai phần mười gỗ đá.
+Bạn: Căn phòng nhỏ phía sau bạn định để làm gì?
+Oliver: Để đồ. Chỉ để đồ thôi.
+Hệ thống: Oliver đã vào làng. Blueprint: xây tốn ít hơn 20% nguyên liệu.
+
+# ---------- Cảnh 2.4: Lữ khách đói ----------
+
+=== lu_khach_doi
+when: hungry_traveler, seen_oliver_don_vao
+Lữ khách: Chào bạn. Mình không xin tiền đâu, mình chỉ hỏi ở đây có mùi gì đang nấu không thôi.
+Mèo: Không có mùi gì hết. Ở đây chưa ai biết nấu ăn.
+Lữ khách: Chưa ai biết nấu ăn? Vậy mọi người sống bằng gì?
+Mèo: Bằng hành sống.
+Lữ khách: Trời ơi. Bạn dựng một cái bếp đi, mình chỉ cho. Nấu cho mình ba món khác nhau, món nào cũng được.
+
+=== lu_khach_mon_1
+when: traveler_dish_1
+Lữ khách: Nóng quá. Thích thật. Vị nó thế nào, bạn kể mình nghe được không?
+? Ngọt, hơi nhạt.
+    Lữ khách: Ngọt và nhạt. Ừ, mình nhớ ngọt là thế nào.
+? Bạn vừa ăn mà?
+    Lữ khách: Ừ thì, mình muốn nghe người nấu kể. Người nấu bao giờ cũng biết rõ nhất.
+
+=== lu_khach_mon_2
+when: traveler_dish_2, seen_lu_khach_mon_1
+Lữ khách: Món này thơm ghê, chắc cả làng ngửi thấy. Kìa, có người đang nhìn bếp của bạn.
+Finn: Tôi chỉ đi ngang qua.
+
+=== lu_khach_mon_3
+when: traveler_dish_3, seen_lu_khach_mon_2
+Rosie: Mình tên Rosie. Ngày trước nhà mình có quán ăn. Mình thấy bếp của bạn đang cần một người đứng canh lửa.
+Rosie: Mình không cần lương, chỉ cần có người ngồi ăn.
+> meet rosie
+
+# ---------- Cảnh 2.5: Rosie dọn vào ----------
+
+=== rosie_don_vao
+when: rosie_home, seen_lu_khach_mon_3
+Rosie: Bếp vừa tầm mình luôn! Bạn hạ thấp nó xuống à?
+Oliver: Tôi đo bạn ấy bằng mắt đấy.
+Rosie: Từ nay món nào mình cũng nêm lại cho. À, bạn nếm trước rồi bảo mình thiếu gì nhé.
+Hệ thống: Rosie đã vào làng. Hearty Meal: món ăn hồi thêm 25% năng lượng.
+
+# ---------- Cảnh 2.6: Cơn sốt của Finn ----------
+
+=== finn_vang_mat
+when: finn_sick, seen_rosie_don_vao
+Rosie: Finn không ra lấy phần ăn sáng. Anh ấy chưa bỏ bữa nào từ khi mình tới.
+
+=== tham_finn
+talk: finn
+when: seen_finn_vang_mat
+Finn: Tôi không ốm. Tôi đang nằm.
+Willow: Trán anh nóng đến mức tôi hong khô được lá.
+Finn: Ai canh bìa rừng?
+? Để tôi canh. Bạn nằm yên đi.
+    Finn: Đừng rời chỗ. Dù nghe thấy gì cũng đừng rời chỗ.
+? Tối nay không ai phải canh cả.
+    Finn: Người ta luôn nói vậy vào đêm trước đó.
+Willow: Anh ấy nói mê rồi. Tôi thấy có khói màu tím ở bìa rừng mấy hôm nay. Ai đó đang hái thuốc.
+
+# ---------- Cảnh 2.7: Người hái thuốc ----------
+
+=== nguoi_hai_thuoc
+talk: hazel_camp
+when: seen_tham_finn
+Hazel: Nếu bạn tới xin bùa yêu thì tôi hết hàng rồi. Vĩnh viễn.
+Bạn: Bạn tôi bị sốt.
+Hazel: Người sói à? Tôi nghe tiếng anh ta ho từ hôm qua. Bốn nắm thảo dược, một bông hoa chuông đêm. Hoa chỉ nở sau 19 giờ, ở sát rừng rậm.
+? Bạn pha giúp tôi được không?
+    Hazel: Không. Tôi chỉ đọc công thức. Bạn khuấy.
+? Sao bạn biết rõ vậy?
+    Hazel: Vì tôi từng làm nghề này. Giờ tôi đứng xa cái nồi ba bước.
+Hệ thống: Mở công thức: thuốc hạ sốt.
+> set fever_recipe
+
+=== du_nguyen_lieu
+when: fever_recipe, item:herb:4, item:night_bell:1, !made_fever_potion
+Hazel: Bỏ hoa vào sau cùng. Sau cùng, nghe chưa? Đừng để tôi phải nhắc lần thứ ba.
+
+=== nau_xong_thuoc
+when: made_fever_potion
+Hazel: Khoan, đưa tôi ngửi đã. Được. Đúng rồi. Đem đi đi, trước khi tôi đổi ý.
+
+# ---------- Cảnh 2.8: Finn khỏi ốm, Hazel ở lại ----------
+
+=== finn_khoi_om
+talk: finn
+when: item:fever_potion
+> take fever_potion
+Finn: Đắng kinh khủng.
+Hazel: Vậy là thuốc thật.
+Finn: Cô đã đứng ngoài cửa cả đêm.
+Hazel: Tôi đợi xem nồi thuốc có làm ai chết không. Đó là thói quen nghề nghiệp.
+Rosie: Có canh nóng này. Bạn vào ngồi đi, đứng cửa gió lắm.
+Hazel: Ở làng trước, không ai mời tôi ngồi sau khi tôi pha thuốc.
+? Ở đây còn chỗ cho một căn nhà nữa.
+    Hazel: Xây xa giếng ra. Đề phòng thôi.
+? Vậy thì ngồi đi.
+    Hazel: Một bát. Rồi tôi xem lại chuyện có đi tiếp hay không.
+> set finn_cured
+> meet hazel
+
+=== hazel_don_vao
+when: hazel_home, seen_finn_khoi_om
+Hazel: Kệ thuốc đóng chắc đấy. Tôi sẽ dán nhãn hết, từng lọ một, hai lần.
+Hệ thống: Hazel đã vào làng. Herb Lore: nhặt thảo dược được gấp đôi.
+
+# ---------- Cảnh 2.9: Sảnh dựng xong ----------
+
+=== sanh_dung_xong
+when: built_hall
+Oliver: Cửa không kẹt. Tôi thử bốn mươi lần rồi.
+Mèo: Cái xà kia là của ta. Ai ngồi dưới đó thì tự chịu trách nhiệm.
+Oliver: Từ 19 giờ mọi người sẽ tới. Bạn cũng tới nhé, đây là nhà của bạn mà.
+
+# ---------- Cảnh 2.10: Đêm đầu tiên ở sảnh ----------
+
+=== dem_dau_o_sanh
+talk: hall
+when: open_c2_8
+Rosie: Ăn đi, ăn đi! Ai kể cho mình nghe món này có mặn quá không?
+Oliver: Vừa. Năm cái ghế, sáu người với một con mèo. Tôi đếm thiếu rồi.
+Finn: Tôi đứng được. Đứng gần cửa cũng tốt.
+Hazel: Tôi ngửi cả nồi rồi. An toàn. Tôi ngửi hai lần.
+Dẫn truyện: Rosie gõ thìa theo nhịp. Willow khẽ ngân theo hai nốt rồi dừng bặt.
+Rosie: Sao bạn dừng? Đang hay mà.
+Willow: Tôi quên đoạn sau rồi.
+Dẫn truyện: Không ai hỏi thêm. Ở góc tường phía sau họ, màu xám không chịu lùi.
+? Mọi người ổn cả chứ?
+    Finn: Ổn. Đủ ổn để ăn thêm bát nữa.
+? Ngồi yên cùng họ
+    Dẫn truyện: Bạn không nói gì. Một lúc sau, Hazel đẩy bát canh về phía bạn.
+Bạn: Góc tường kia vẫn xám.
+Mèo: Ừ. Ai ngồi trong đó cũng đang cố quên một điều.
+[saved_child] Mèo: Bạn cũng vậy. Bạn quên mất mình từng thích gì, trước khi có công ty đó.
+[!saved_child] Mèo: Bạn cũng vậy. Khác ở chỗ, thứ bạn cố quên đang nằm trong túi bạn.
+Bạn: Tôi phải làm gì cho họ?
+Mèo: Làm hàng xóm. Khi nào muốn kể thì họ kể.
+Mèo: Bên kia rừng có một cái hồ. Cầu gãy lâu rồi. Khi nào bạn thấy muốn đi xa hơn thì bảo Oliver.
+Hệ thống: Hết Chương 2: Ngôi làng.
+> set chapter2_done

@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0046f470930fbcacf6a2c2cd1f75171d, type: 3}
+  m_Name: c2_8
+  m_EditorClassIdentifier: 
+  def:
+    id: "c2_8"
+    code: "C2-8"
+    name: "\u0110\u00eam \u0111\u1ea7u ti\u00ean \u1edf s\u1ea3nh"
+    order: 28
+    side: 0
+    needsRaids: 0
+    lastObjectiveIsEnough: 0
+    requires:
+    - "seen_hazel_don_vao"
+    - "seen_sanh_dung_xong"
+    objectives:
+    - kind: 0
+      target: "visit_hall"
+      count: 1
+      text: "T\u1edbi s\u1ea3nh sau 19 gi\u1edd"
+    - kind: 1
+      target: "chapter2_done"
+      count: 1
+      text: "Ng\u1ed3i xu\u1ed1ng c\u00f9ng m\u1ecdi ng\u01b0\u1eddi"
+    rewards: []
+    rewardSeasonSeeds: 0
+    rewardTickets: 0
+    rewardText: "H\u1ebft Ch\u01b0\u01a1ng 2"

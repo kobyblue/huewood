@@ -20,6 +20,9 @@ namespace Huewood.Core
         public StoryState story = new StoryState();
         public List<VillagerState> villagers = new List<VillagerState>();
         public AnimalState animals = new AnimalState();
+        public VillageState village = new VillageState();
+        public OrderState orders = new OrderState();
+        public GachaState gacha = new GachaState();
         public string difficulty = GameDatabase.DefaultDifficulty;
     }
 
@@ -132,6 +135,49 @@ namespace Huewood.Core
         public int homeDay;           // ngày dọn vào
         public int skillUses;         // số lần đã dùng kỹ năng chủ động hôm nay
         public bool hunting;          // đang đi săn, sáng mai mang đồ về
+
+        public WorkKind work;
+        public int tripDays;          // độ dài chuyến săn được giao, 0 hoặc 1 = đi về trong đêm
+        public int tripLeft;          // còn mấy đêm nữa mới về
+        public bool resting;          // chuyến săn hỏng, nghỉ hôm nay
+        public bool hungry;           // hôm nay chưa có phần ăn
+        public int job;               // điểm nghề, tăng khi làm đúng nghề
+        public int affinity;          // thân thiết
+        public int talkedDay, giftedDay;
+        public int playedDay, plays;  // số ván cờ đã chơi trong ngày playedDay
+        public string costumeId;
+    }
+
+    [Serializable]
+    public class VillageState
+    {
+        public List<ItemStack> pantry = new List<ItemStack>();  // đồ ăn của cả làng
+        public int feastDay;                                    // ngày Rosie làm tiệc
+        public List<string> report = new List<string>();        // kết quả làm việc đêm qua
+    }
+
+    [Serializable]
+    public class OrderState
+    {
+        public int madeOnDay;         // 0 = chưa có đơn nào
+        public List<OrderLine> lines = new List<OrderLine>();
+    }
+
+    [Serializable]
+    public class OrderLine
+    {
+        public string id;
+        public int count;
+        public bool done;
+    }
+
+    [Serializable]
+    public class GachaState
+    {
+        public int tickets;
+        public int sinceEpic;         // số lượt đã quay từ lần ra món sử thi gần nhất
+        public int shards;            // mảnh sao
+        public List<string> costumes = new List<string>();
     }
 
     [Serializable]

@@ -17,6 +17,8 @@ namespace Huewood.Core
         public IEnumerable<AnimalDef> Animals = new AnimalDef[0];
         public IEnumerable<DifficultyDef> Difficulties = new DifficultyDef[0];
         public IEnumerable<QuestDef> Quests = new QuestDef[0];
+        public IEnumerable<GachaRewardDef> GachaRewards = new GachaRewardDef[0];
+        public IEnumerable<CostumeDef> Costumes = new CostumeDef[0];
         public IEnumerable<DialogueScene> Scenes = new DialogueScene[0];
     }
 }

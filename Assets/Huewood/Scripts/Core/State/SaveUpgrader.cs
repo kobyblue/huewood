@@ -29,7 +29,11 @@ namespace Huewood.Core
             }
             CleanStacks(s.inventory.items, db);
             CleanStacks(s.shop.soldToday, db);
+            CleanStacks(s.village.pantry, db);
+            s.orders.lines.RemoveAll(o => db.Item(o.id) == null);
+            s.gacha.costumes.RemoveAll(id => db.Costume(id) == null);
             s.villagers.RemoveAll(v => db.Villager(v.id) == null);
+            foreach (var v in s.villagers) if (db.Costume(v.costumeId) == null) v.costumeId = "";
             s.animals.raiders.RemoveAll(id => db.Animal(id) == null);
             s.player.tools.RemoveAll(id => db.Tool(id) == null);
             ChooseForOldSave(s.story.flags);

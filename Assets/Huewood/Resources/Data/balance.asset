@@ -28,3 +28,16 @@ MonoBehaviour:
     stackSize: 99
     blessingEnergy: 10
     bowEnergy: 2
+    seasonDays: 28
+    eveningHour: 19
+    ticketPrice: 300
+    rarePercent: 25
+    epicPercent: 5
+    epicWithin: 20
+    shardsPerPick: 10
+    fieldActions: 40
+    stonePerDay: 16
+    meatPerDay: 4
+    hidePerDay: 2
+    craftPerDay: 4
+    woodPerDay: 12

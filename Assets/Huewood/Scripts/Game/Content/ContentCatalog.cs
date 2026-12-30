@@ -37,6 +37,8 @@ namespace Huewood.Game
                 Animals = Animals.Select(a => a.def),
                 Difficulties = Load<DifficultyAsset>().Select(a => a.def),
                 Quests = Load<QuestAsset>().Select(a => a.def),
+                GachaRewards = Load<GachaRewardAsset>().Select(a => a.def),
+                Costumes = Load<CostumeAsset>().Select(a => a.def),
                 Scenes = LoadScenes(),
             });
         }

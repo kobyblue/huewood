@@ -21,4 +21,6 @@ MonoBehaviour:
     days: 3
     yield: 1
     colorPoints: 1
+    spring: 1
+    autumn: 1
   stages: []

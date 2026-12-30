@@ -11,10 +11,14 @@ namespace Huewood.Core
         readonly GameDatabase db;
         readonly InventorySystem inventory;
         readonly DifficultySystem difficulty;
+        readonly ClockSystem clock;
+        readonly StorySystem story;
         readonly EventBus events;
 
-        public ShopSystem(ShopState state, GameDatabase db, InventorySystem inventory, DifficultySystem difficulty, EventBus events)
+        public ShopSystem(ShopState state, GameDatabase db, InventorySystem inventory, DifficultySystem difficulty, ClockSystem clock, StorySystem story, EventBus events)
         {
+            this.clock = clock;
+            this.story = story;
             this.difficulty = difficulty;
             this.state = state;
             this.db = db;
@@ -23,14 +27,32 @@ namespace Huewood.Core
             events.Subscribe<DayStarted>(_ => state.soldToday.Clear());
         }
 
-        public IEnumerable<ItemDef> ForSale { get { return db.Items.Where(i => i.buyPrice > 0); } }
+        public IEnumerable<ItemDef> ForSale { get { return db.Items.Where(Sells); } }
+
+        // Hạt giống bán theo mùa, món mới bán theo chương, bản thiết kế mua rồi thì thôi
+        public bool Sells(ItemDef item)
+        {
+            if (item.buyPrice <= 0 || (!string.IsNullOrEmpty(item.shopFlag) && !story.Has(item.shopFlag))) return false;
+            if (item.category == ItemCategory.Blueprint) return !story.Has(item.blueprintFlag);
+            return item.category != ItemCategory.Seed || db.Crops.All(c => c.seedItemId != item.id || c.GrowsIn(clock.Season));
+        }
+
+        // Hạt giống mèo đang bán, tức là gieo được trong mùa này
+        public List<ItemDef> SeasonSeeds { get { return ForSale.Where(i => i.category == ItemCategory.Seed).ToList(); } }
 
         // Những món người chơi đang có mà mèo chịu mua
         public IEnumerable<ItemDef> Sellable { get { return db.Items.Where(i => i.sellPrice > 0 && inventory.Count(i.id) > 0); } }
 
         public bool Buy(ItemDef item, int amount)
         {
-            if (amount <= 0 || item.buyPrice <= 0) return false;
+            if (amount <= 0 || !Sells(item)) return false;
+            if (item.category == ItemCategory.Blueprint)
+            {
+                if (!inventory.TrySpend(item.buyPrice)) return events.Fail("Không đủ tiền.");
+                events.Play(Sound.Coin);
+                story.Set(item.blueprintFlag);
+                return true;
+            }
             if (!inventory.HasRoom(item.id, amount)) return events.Fail(InventorySystem.FullMessage);
             if (!inventory.TrySpend(item.buyPrice * amount)) return events.Fail("Không đủ tiền.");
             inventory.Add(item.id, amount);

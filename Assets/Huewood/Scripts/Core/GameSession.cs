@@ -44,10 +44,16 @@ namespace Huewood.Core
         public readonly RockSystem Rocks;
         public readonly QuestSystem Quests;
         public readonly StoryDirector Director;
+        public readonly GachaSystem Gacha;
+        public readonly OrderSystem Orders;
+        public readonly ForageSystem Forage;
+        public readonly MealSystem Meals;
+        public readonly WorkSystem Work;
+        public readonly DecorSystem Decor;
 
         List<ToolbarSlot> toolbar;
 
-        // Thứ tự tạo cũng là thứ tự nhận tin DayStarted: cây lớn, nhà xong, thú tới, Willow tưới, đá mọc, rồi tới cốt truyện
+        // Thứ tự tạo cũng là thứ tự nhận tin DayStarted: cây lớn, nhà xong, Willow tưới, dân làng làm việc rồi ăn sáng, thú tới, đá mọc, rồi tới cốt truyện
         public GameSession(GameDatabase db, GameState state)
         {
             Db = db;
@@ -62,23 +68,31 @@ namespace Huewood.Core
             Energy = new EnergySystem(state.player, db.Balance, Inventory, Clock, Difficulty, Tools, Story, Events);
             World = new WorldSystem(state.world, db, Events);
             Player = new PlayerSystem(state.player, db.Balance, World, Events);
-            Farming = new FarmingSystem(db, World, Inventory, Energy, Story, Events);
+            Farming = new FarmingSystem(db, World, Inventory, Energy, Clock, Story, Events);
             Weather = new WeatherSystem(state.clock, World, Events);
             Universal = new UniversalTool(db, World, Tools);
             Gathering = new GatheringSystem(db, World, Inventory, Energy, Story, Events);
             Color = new ColorSystem(World, Events);
-            Shop = new ShopSystem(state.shop, db, Inventory, Difficulty, Events);
-            Crafting = new CraftingSystem(state.inventory, db, Inventory, Tools, World, Player, Story, Events);
+            Shop = new ShopSystem(state.shop, db, Inventory, Difficulty, Clock, Story, Events);
             Buildings = new BuildingSystem(db, World, Player, Inventory, Story, Events);
-            Villagers = new VillagerSystem(state, db, World, Farming, Inventory, Player, Story, Events, rng);
+            Villagers = new VillagerSystem(state, db, World, Farming, Inventory, Player, Buildings, Clock, Story, Events, rng);
+            Crafting = new CraftingSystem(state.inventory, db, Inventory, Tools, World, Player, Villagers, Story, Events);
+            Meals = new MealSystem(state, db, Inventory, Energy, Villagers, Story, Events);
+            Work = new WorkSystem(state, db, World, Clock, Farming, Inventory, Buildings, Villagers, Meals, Story, Events, rng);
             Animals = new AnimalSystem(state.animals, db, World, Clock, Player, Inventory, Energy, Buildings, Villagers, Difficulty, Story, Events, rng);
             Rocks = new RockSystem(World, Story, Events, rng);
-            Quests = new QuestSystem(db, Story, World, Villagers, Color, Inventory, Difficulty, Events);
+            Forage = new ForageSystem(db, World, Clock, Inventory, Villagers, Story, Events, rng);
+            Decor = new DecorSystem(db, World, Energy, Events);
+            Orders = new OrderSystem(state.orders, db, Clock, Inventory, Difficulty, Story, Events, rng);
+            Gacha = new GachaSystem(state.gacha, db, Inventory, Shop, Story, Events, rng);
+            Quests = new QuestSystem(db, Story, World, Villagers, Color, Inventory, Difficulty, Shop, Gacha, Events);
             Director = new StoryDirector(this);
             God = new GodTools(this);
 
             Events.Subscribe<InventoryChanged>(_ => toolbar = null);
             Events.Subscribe<DifficultyChanged>(_ => toolbar = null);
+            Events.Subscribe<FlagSet>(_ => toolbar = null);
+            Events.Subscribe<DayStarted>(_ => toolbar = null);
         }
 
         // Nông cụ, hạt giống, rồi tới những thứ đang có trong túi mà cầm lên dùng được
@@ -90,7 +104,9 @@ namespace Huewood.Core
                 toolbar = new List<ToolbarSlot>();
                 if (Difficulty.Current.universalTool) toolbar.Add(new ToolbarSlot { Universal = true });
                 else foreach (var tool in Tools.InHand) toolbar.Add(new ToolbarSlot { Tool = tool });
-                foreach (var crop in Db.Crops) toolbar.Add(new ToolbarSlot { Crop = crop });
+                // Hạt đang bán trong mùa thì luôn có ô, hạt khác thì có trong túi mới hiện
+                foreach (var crop in Db.Crops)
+                    if (Inventory.Count(crop.seedItemId) > 0 || Shop.Sells(Db.Item(crop.seedItemId))) toolbar.Add(new ToolbarSlot { Crop = crop });
                 foreach (var item in Db.Items)
                     if ((item.isBow || Db.Building(item.id) != null) && Inventory.Count(item.id) > 0) toolbar.Add(new ToolbarSlot { Item = item });
                 return toolbar;
@@ -131,10 +147,10 @@ namespace Huewood.Core
             if (slot.Crop != null) return Farming.Plant(slot.Crop, x, y);
             if (slot.Item != null) return PlaceItem(slot.Item, x, y);
             var tool = slot.Universal ? Universal.Choose(x, y) : slot.Tool;
-            return tool != null && Work(tool, x, y);
+            return tool != null && UseTool(tool, x, y);
         }
 
-        bool Work(ToolDef tool, int x, int y)
+        bool UseTool(ToolDef tool, int x, int y)
         {
             switch (tool.kind)
             {

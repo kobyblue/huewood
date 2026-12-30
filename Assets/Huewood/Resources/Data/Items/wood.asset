@@ -20,4 +20,5 @@ MonoBehaviour:
     buyPrice: 0
     sellPrice: 3
     description: "Ch\u1eb7t c\u00e2y m\u00e0 c\u00f3. D\u00f9ng \u0111\u1ec3 ch\u1ebf t\u1ea1o v\u00e0 x\u00e2y d\u1ef1ng."
+    commonResource: 1
   icon: {fileID: 0}

@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 32dadf41da63ea48f6a53d782ebb0e0c, type: 3}
+  m_Name: rosie
+  m_EditorClassIdentifier: 
+  def:
+    id: "rosie"
+    name: "Rosie"
+    title: "Halfling, Chef"
+    order: 3
+    passive: 4
+    passiveAmount: 25
+    passiveText: "Hearty Meal: m\u00f3n \u0103n h\u1ed3i th\u00eam 25% n\u0103ng l\u01b0\u1ee3ng."
+    active: 4
+    usesPerDay: 1
+    activeFromLevel: 3
+    activeName: "Feast"
+    activeText: "H\u00f4m nay c\u1ea3 l\u00e0ng l\u00e0m vi\u1ec7c th\u00eam 10% hi\u1ec7u su\u1ea5t."
+    huntRewards: []
+    job: 6
+    favoriteItemId: "mushroom"
+    morningLine: "B\u1ea1n \u0103n g\u00ec ch\u01b0a? Ch\u01b0a th\u00ec kh\u00f4ng \u0111\u01b0\u1ee3c \u0111i l\u00e0m."
+    dayLine: "M\u00ecnh \u0111ang ngh\u0129 xem t\u1ed1i nay n\u1ea5u g\u00ec."
+    eveningLine: "C\u00f2n canh \u0111\u1ea5y, ai \u0103n th\u00eam kh\u00f4ng?"
+    likedLine: "B\u1ea1n t\u1eb7ng m\u00ecnh \u00e1? \u0110\u1ec3 m\u00ecnh \u00f4m c\u00e1i \u0111\u00e3!"
+    hungryLine: "B\u1ebfp tr\u1ed1ng tr\u01a1n. Mai m\u00ecnh c\u00f9ng n\u1ea5u nh\u00e9."
+    waitX: 3
+    waitY: -3
+    hairColor: "C8643C"
+    skinColor: "F6D2B4"
+    clothColor: "F0E6D8"
+    accentColor: "D9534F"
+    pointedEars: 0
+    wolfEars: 0
+    hatColor: "FFFFFF"
+    pointedHat: 0
+  sprite: {fileID: 0}

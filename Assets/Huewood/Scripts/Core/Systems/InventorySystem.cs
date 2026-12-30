@@ -112,6 +112,8 @@ namespace Huewood.Core
             return true;
         }
 
+        public int BestWinterEnergy { get { return state.items.Select(s => db.Item(s.id).winterEnergy).DefaultIfEmpty(0).Max(); } }
+
         // ---------- Tiền ----------
 
         public void AddMoney(int amount) { state.money += amount; }

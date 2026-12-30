@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3ac1e04bbb67e941df00e75b41cd57ff, type: 3}
+  m_Name: corn_seed
+  m_EditorClassIdentifier: 
+  def:
+    id: "corn_seed"
+    name: "H\u1ea1t ng\u00f4"
+    category: 1
+    order: 107
+    buyPrice: 40
+    sellPrice: 0
+    description: "Gieo l\u00ean \u0111\u1ea5t \u0111\u00e3 cu\u1ed1c r\u1ed3i t\u01b0\u1edbi m\u1ed7i ng\u00e0y. Gieo \u0111\u01b0\u1ee3c m\u00f9a H\u1ea1 v\u00e0 Thu."
+    isBow: 0
+    extraBagSlots: 0
+  icon: {fileID: 0}

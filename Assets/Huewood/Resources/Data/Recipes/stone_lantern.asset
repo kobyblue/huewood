@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e0ad244e80e36016231c35a85dce6705, type: 3}
+  m_Name: stone_lantern
+  m_EditorClassIdentifier: 
+  def:
+    id: "stone_lantern"
+    order: 20
+    outputItemId: "stone_lantern"
+    outputAmount: 1
+    outputToolId: ""
+    description: "\u0110\u1ed3 trang tr\u00ed."
+    needsBench: 1
+    needsStove: 0
+    money: 0
+    ingredients:
+    - id: "stone"
+      count: 6
+    unlockItemId: ""
+    unlockFlag: "blueprint_stone_lantern"

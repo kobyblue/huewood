@@ -35,4 +35,10 @@ MonoBehaviour:
     accentColor: "3F7A4A"
     pointedEars: 1
     wolfEars: 0
+    job: 1
+    favoriteItemId: "strawberry"
+    eveningLine: "\u1ede \u0111\u00e2y \u1ea5m h\u01a1n d\u01b0\u1edbi g\u1ed1c c\u00e2y."
+    likedLine: "Cho t\u00f4i th\u1eadt sao? T\u00f4i s\u1ebd \u0103n ch\u1eadm th\u00f4i."
+    hungryLine: "H\u00f4m nay t\u00f4i ngh\u1ec9 d\u01b0\u1edbi t\u00e1n c\u00e2y nh\u00e9."
+    activeFromLevel: 1
   sprite: {fileID: 0}

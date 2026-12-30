@@ -14,12 +14,16 @@ namespace Huewood.Core
         readonly ColorSystem color;
         readonly InventorySystem inventory;
         readonly DifficultySystem difficulty;
+        readonly ShopSystem shop;
+        readonly GachaSystem gacha;
         readonly EventBus events;
         bool refreshing, again;
 
         public QuestSystem(GameDatabase db, StorySystem story, WorldSystem world, VillagerSystem villagers, ColorSystem color,
-            InventorySystem inventory, DifficultySystem difficulty, EventBus events)
+            InventorySystem inventory, DifficultySystem difficulty, ShopSystem shop, GachaSystem gacha, EventBus events)
         {
+            this.shop = shop;
+            this.gacha = gacha;
             this.db = db;
             this.story = story;
             this.world = world;
@@ -86,7 +90,19 @@ namespace Huewood.Core
         void Finish(QuestDef q)
         {
             foreach (var r in q.rewards) inventory.Add(r.id, r.count);
-            string reward = q.rewards.Length == 0 ? "" : " Nhận " + string.Join(", ", q.rewards.Select(r => r.count + " " + db.Item(r.id).name.ToLower())) + ".";
+            var got = q.rewards.Select(r => r.count + " " + db.Item(r.id).name.ToLower()).ToList();
+            var seeds = q.rewardSeasonSeeds > 0 ? shop.SeasonSeeds : null;
+            if (seeds != null && seeds.Count > 0)
+            {
+                inventory.Add(seeds[0].id, q.rewardSeasonSeeds);
+                got.Add(q.rewardSeasonSeeds + " " + seeds[0].name.ToLower());
+            }
+            if (q.rewardTickets > 0)
+            {
+                gacha.AddTickets(q.rewardTickets);
+                got.Add(q.rewardTickets + " vé may mắn");
+            }
+            string reward = got.Count == 0 ? "" : " Nhận " + string.Join(", ", got) + ".";
             events.Say("Xong nhiệm vụ: " + q.name + "." + reward);
             events.Play(Sound.Quest);
             story.Set("done_" + q.id);

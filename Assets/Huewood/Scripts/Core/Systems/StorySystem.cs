@@ -18,6 +18,20 @@ namespace Huewood.Core
         public const string RocksRegrown = "rocks_regrown";
         public const string FirstNight = "first_night";
         public const string ChapterOneDone = "chapter1_done";
+
+        // Chương 2
+        public const string ChapterTwoStart = "chapter2_start";      // sáng hôm sau khi hết chương 1
+        public const string ChapterTwoDone = "chapter2_done";
+        public const string VillageOpen = "done_c2_2";               // giao việc và phần ăn bắt đầu
+        public const string HungryTraveler = "hungry_traveler";
+        public const string FinnSick = "finn_sick";
+        public const string FeverRecipe = "fever_recipe";
+        public const string FinnCured = "finn_cured";
+        public const string SecondSeason = "second_season";
+        public const string SecondYear = "second_year";
+        public const string FirstOrder = "first_order";
+        public const string VillageHungry = "village_hungry";
+        public const string HallOpen = "built_hall";
     }
 
     // Đếm số lần đã làm một việc từ đầu game. Nhiệm vụ dựa vào đây.
@@ -33,6 +47,14 @@ namespace Huewood.Core
         public const string Inspect = "inspect_"; // + loại vật cốt truyện
         public const string HuntSmall = "hunt_small";
         public const string HuntBig = "hunt_big";
+        public const string TravelerDish = "traveler_dish";
+        public const string OrderDone = "order_done";
+        public const string TicketUsed = "ticket_used";
+        public const string GiftLiked = "gift_liked";
+        public const string WorkDone = "work_done";
+        public const string VisitHall = "visit_hall";
+        public const string Eat = "eat";
+        public const string Caro = "caro";
     }
 
     // Ghi nhớ các mốc cốt truyện và số lần đã làm từng việc

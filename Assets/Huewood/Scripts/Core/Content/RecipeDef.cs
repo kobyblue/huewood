@@ -13,6 +13,7 @@ namespace Huewood.Core
         public string outputToolId;
         public string description;
         public bool needsBench;       // phải đứng cạnh bàn chế tạo
+        public bool needsStove;       // nấu ở bếp lửa
         public int money;
         public ItemStack[] ingredients = new ItemStack[0];
 
