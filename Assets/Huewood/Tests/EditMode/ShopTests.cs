@@ -32,6 +32,21 @@ namespace Huewood.Tests
             Assert.AreEqual(35, game.Session.Shop.NextSellPrice(carrot));
         }
 
+        // Nút "Bán hết" ghi số tiền từ SellValue, nên nó phải bằng đúng số tiền nhận được
+        [Test]
+        public void SellValueMatchesMoneyReceived()
+        {
+            var carrot = game.Db.Item("carrot");
+            game.Session.Inventory.Add("carrot", 40);
+            foreach (int amount in new[] { 5, 25, 10 }) // dưới, vượt qua, rồi đã quá giới hạn 20 món
+            {
+                int shown = game.Session.Shop.SellValue(carrot, amount);
+                int before = game.Session.Inventory.Money;
+                game.Session.Shop.Sell(carrot, amount);
+                Assert.AreEqual(shown, game.Session.Inventory.Money - before);
+            }
+        }
+
         [Test]
         public void SellsOnlyWhatPlayerHas()
         {

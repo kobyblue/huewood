@@ -58,8 +58,10 @@ namespace Huewood.Game
             gui.Icon(new Rect(row.x + 6f, row.y + 7f, 32f, 32f), art.Item(item.id));
             GUI.Label(new Rect(row.x + 46f, row.y + 4f, 110f, 20f), item.name + " x" + have, gui.Bold);
             GUI.Label(new Rect(row.x + 46f, row.y + 24f, 100f, 18f), s.Shop.NextSellPrice(item) + " xu mỗi món", gui.Small);
-            if (gui.Button(new Rect(row.x + 148f, row.y + 11f, 52f, 26f), "Bán 1")) s.Shop.Sell(item, 1);
-            if (gui.Button(new Rect(row.x + 204f, row.y + 11f, 70f, 26f), "Bán hết")) s.Shop.Sell(item, have);
+            if (gui.Button(new Rect(row.x + 144f, row.y + 11f, 48f, 26f), "Bán 1")) s.Shop.Sell(item, 1);
+            // Ghi tổng tiền thật nhận được, vì các món vượt giới hạn trong ngày có giá thấp hơn
+            string sellAll = "Bán hết\n" + s.Shop.SellValue(item, have).ToString("N0") + " xu";
+            if (gui.Button(new Rect(row.x + 196f, row.y + 4f, 80f, 39f), sellAll)) s.Shop.Sell(item, have);
         }
     }
 }
