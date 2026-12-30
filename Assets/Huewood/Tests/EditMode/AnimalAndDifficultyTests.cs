@@ -151,6 +151,16 @@ namespace Huewood.Tests
             Assert.IsTrue(string.IsNullOrEmpty(s.World.Tile(5, 5).node));
         }
 
+        // Tán Cây Mẹ che khuất vài ô phía sau. Đá mọc ở đó thì người chơi vấp mà không thấy.
+        [Test]
+        public void RocksNeverGrowBehindTheMotherTree()
+        {
+            s.SetDifficulty("easy");
+            game.Sleep(90);
+            for (int y = 10; y < 16; y++) for (int x = 7; x <= 13; x++) Assert.AreNotEqual("rock", s.World.Tile(x, y).node, x + "," + y);
+            Assert.Greater(s.World.RegionState.tiles.Count(t => t.node == "rock"), 60);
+        }
+
         // ---------- Độ khó ----------
 
         [Test]

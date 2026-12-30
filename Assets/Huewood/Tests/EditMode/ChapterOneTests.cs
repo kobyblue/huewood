@@ -154,6 +154,8 @@ namespace Huewood.Tests
             int inward = trap.x < s.World.Region.width / 2 ? 1 : -1;
             Assert.AreEqual("deep_tree", s.World.Tile(trap.x + inward, trap.y).node);
             Assert.IsTrue(s.World.IsBlocked(trap.x, trap.y));
+            // Ô phía trước phải trống, không thì tán cây che mất Finn
+            Assert.IsTrue(string.IsNullOrEmpty(s.World.Tile(trap.x, trap.y - 1).node));
         }
     }
 }

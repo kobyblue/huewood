@@ -177,21 +177,21 @@ namespace Huewood.Game
         // ---------- Đoạn mở đầu ----------
 
         // Văn phòng rộng 240 x 135 điểm ảnh. Sàn bắt đầu ở hàng 100.
-        public static Img Office()
+        public static Img Office(bool night)
         {
             var im = new Img(240, 135);
-            Rect(im, 0, 0, 240, 100, 0xFF8A9096); Rect(im, 0, 0, 240, 6, 0xFF70767D);
+            Rect(im, 0, 0, 240, 100, 0xFF8A9096); Rect(im, 0, 0, 240, 26, 0xFF70767D);
             Rect(im, 0, 96, 240, 4, 0xFF5E636B); Rect(im, 0, 100, 240, 35, 0xFF6C6A70);
             for (int x = 0; x < 240; x += 24) Rect(im, x, 100, 1, 35, 0xFF625F66);
             for (int i = 0; i < 3; i++)          // cửa sổ nhìn ra phố đêm
             {
                 int x = 14 + i * 42;
-                Rect(im, x, 16, 34, 38, 0xFF4B5058); Rect(im, x + 2, 18, 30, 34, 0xFF1B2136);
+                Rect(im, x, 30, 34, 34, 0xFF4B5058); Rect(im, x + 2, 32, 30, 30, night ? 0xFF1B2136 : 0xFFB4C2CB);
                 var r = new Random(i + 3);
-                for (int k = 0; k < 12; k++) Rect(im, x + 4 + r.Next(26), 26 + r.Next(24), 1, 2, k % 3 == 0 ? 0xFFF2C46B : 0xFF5C6A92);
-                Rect(im, x + 16, 18, 2, 34, 0xFF4B5058);
+                for (int k = 0; k < 12; k++) Rect(im, x + 4 + r.Next(26), 38 + r.Next(20), 1, 2, !night ? 0xFF9FAEB8 : k % 3 == 0 ? 0xFFF2C46B : 0xFF5C6A92);
+                Rect(im, x + 16, 32, 2, 30, 0xFF4B5058);
             }
-            Rect(im, 40, 0, 40, 3, 0xFFE8EEDF); Rect(im, 130, 0, 40, 3, 0xFFE8EEDF);
+            Rect(im, 40, 21, 40, 3, 0xFFE8EEDF); Rect(im, 130, 21, 40, 3, 0xFFE8EEDF);
             Rect(im, 78, 78, 74, 5, 0xFF9C8F7E); Rect(im, 78, 83, 74, 2, 0xFF7B7063);   // bàn
             Rect(im, 82, 85, 4, 22, 0xFF6A6056); Rect(im, 144, 85, 4, 22, 0xFF6A6056);
             Rect(im, 104, 62, 18, 13, 0xFF3A3F48); Rect(im, 106, 64, 14, 9, 0xFF7F93A6); Rect(im, 111, 75, 4, 3, 0xFF3A3F48);
@@ -201,7 +201,8 @@ namespace Huewood.Game
             return im;
         }
 
-        public static Img Clock()
+        // Kim phút chỉ 12. Ban đêm kim giờ chỉ 9, buổi sáng chỉ 8.
+        public static Img Clock(bool night)
         {
             var im = new Img(22, 22);
             for (int y = 0; y < 22; y++) for (int x = 0; x < 22; x++)
@@ -209,8 +210,8 @@ namespace Huewood.Game
                 double d = Math.Sqrt((x - 10.5) * (x - 10.5) + (y - 10.5) * (y - 10.5));
                 if (d < 10.5) im[x, y] = d > 9 ? 0xFF3A3F48 : 0xFFF1EFE6;
             }
-            Rect(im, 10, 3, 1, 8, 0xFF2E2430);   // kim phút chỉ 12, kim giờ chỉ 9
-            Rect(im, 5, 10, 6, 1, 0xFF2E2430);
+            Rect(im, 10, 3, 1, 8, 0xFF2E2430);
+            for (int i = 0; i < 6; i++) im[10 - i, night ? 10 : 10 + i / 2] = 0xFF2E2430;
             return im;
         }
 

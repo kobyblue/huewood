@@ -23,7 +23,7 @@ namespace Huewood.Game
         public Option Find(int targetX, int targetY)
         {
             return Prop() ?? Ripe(targetX, targetY) ?? Building(Session.World.BuildingAt(targetX, targetY))
-                ?? Villager() ?? Cat() ?? MotherTree() ?? Building(NearbyBuilding());
+                ?? Villager(targetX, targetY) ?? Cat() ?? MotherTree() ?? Building(NearbyBuilding());
         }
 
         static Option Make(string text, Action run) { return new Option { Text = "[E] " + text, Do = run }; }
@@ -84,10 +84,17 @@ namespace Huewood.Game
             });
         }
 
-        Option Villager()
+        // Dân làng đứng cạnh mèo hay Cây Mẹ thì phải quay mặt về phía họ, để không che mất cửa hàng và chỗ ngủ
+        Option Villager(int targetX, int targetY)
         {
             var who = Session.Villagers.Nearby;
-            return who == null ? null : Make("Nói chuyện với " + who.name, () =>
+            if (who == null) return null;
+            if (Session.Player.NearCat || Session.Player.NearMotherTree)
+            {
+                var at = Session.Villagers.WalkerOf(who.id);
+                if (Mathf.Abs(at.X - targetX - 0.5f) > 0.8f || Mathf.Abs(at.Y - targetY - 0.4f) > 0.8f) return null;
+            }
+            return Make("Nói chuyện với " + who.name, () =>
             {
                 Session.Story.Add(StoryCounters.Talk + who.id, 1);
                 if (!PlayTalk(who.id)) game.Open(new VillagerPanel(who));

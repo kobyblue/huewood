@@ -31,8 +31,8 @@ MonoBehaviour:
       count: 2
     morningLine: "\u0110\u00eam qua y\u00ean."
     dayLine: "Gi\u00f3 \u0111\u1ed5i h\u01b0\u1edbng r\u1ed3i."
-    waitX: 4
-    waitY: -1
+    waitX: -5
+    waitY: -3
     hairColor: "7C8494"
     skinColor: "E3B48E"
     clothColor: "8A5A3C"

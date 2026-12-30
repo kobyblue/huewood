@@ -28,8 +28,6 @@ namespace Huewood.Game
             if (run.Done) return;
             float w = Mathf.Min(760f, GuiKit.Width - 40f);
             var r = new Rect((GuiKit.Width - w) / 2f, GuiKit.Height - BoxHeight - 16f, w, BoxHeight);
-            if (run.Choices.Count > 0 && DrawChoices(run, gui, r)) { changed(); return; }
-
             gui.Box(r);
             var portrait = art.Portrait(run.Speaker);
             float left = r.x + 22f;
@@ -44,24 +42,32 @@ namespace Huewood.Game
             if (named) GUI.Label(new Rect(left, r.y + 12f, 300f, 22f), run.Speaker, gui.Bold);
             GUI.Label(new Rect(left, r.y + (named ? 36f : 22f), r.x + w - left - 22f, 62f), run.Text, gui.Text);
 
-            if (run.Choices.Count > 0) return;
+            if (run.Choices.Count > 0) { if (DrawChoices(run, gui, r, left)) changed(); return; }
             GUI.Label(new Rect(r.x + w - 130f, r.y + BoxHeight - 27f, 112f, 18f), "[E] Tiếp", gui.Count);
             if (!GUI.Button(new Rect(0f, 0f, GuiKit.Width, GuiKit.Height), GUIContent.none, GUIStyle.none)) return;
             run.Next();
             changed();
         }
 
-        static bool DrawChoices(DialogueRunner run, GuiKit gui, Rect box)
+        // Câu ngắn thì nằm ngang ngay trong khung, câu dài thì xếp dọc phía trên khung
+        static bool DrawChoices(DialogueRunner run, GuiKit gui, Rect box, float left)
         {
-            float w = Mathf.Min(460f, box.width);
-            for (int i = 0; i < run.Choices.Count; i++)
+            int n = run.Choices.Count;
+            float widest = 0f;
+            for (int i = 0; i < n; i++) widest = Mathf.Max(widest, gui.WidthOfButton(Label(run, i)));
+            float half = (box.x + box.width - left - 22f - (n - 1) * 8f) / n;
+            bool inside = widest <= half;
+            for (int i = 0; i < n; i++)
             {
-                var r = new Rect(box.x + box.width - w, box.y - 10f - (run.Choices.Count - i) * (ChoiceHeight + 6f), w, ChoiceHeight);
-                if (!gui.Button(r, (i + 1) + ".  " + run.Choices[i].Text)) continue;
+                var r = inside ? new Rect(left + i * (half + 8f), box.y + box.height - ChoiceHeight - 12f, half, ChoiceHeight)
+                    : new Rect(box.x + box.width - widest, box.y - 6f - (n - i) * (ChoiceHeight + 6f), widest, ChoiceHeight);
+                if (!gui.Button(r, Label(run, i))) continue;
                 run.Choose(i);
                 return true;
             }
             return false;
         }
+
+        static string Label(DialogueRunner run, int i) { return (i + 1) + ".  " + run.Choices[i].Text; }
     }
 }

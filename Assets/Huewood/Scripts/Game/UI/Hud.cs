@@ -60,11 +60,11 @@ namespace Huewood.Game
             if (hint != null && !game.Ui.IsOpen && (hintLeft -= dt) <= 0f) hint = null;
         }
 
-        // Có bảng mở thì lời nhắn dời lên mép trên, và chỉ giữ hai câu mới nhất để không che bảng
+        // Có bảng mở thì lời nhắn dời lên mép trên, và chỉ hiện câu mới nhất để không che bảng
         public void DrawMessages(bool panelOpen)
         {
             float w = Mathf.Max(340f, GuiKit.Width - 470f), y = panelOpen ? 6f : 12f;
-            foreach (var m in panelOpen ? messages.Skip(messages.Count - 2).ToList() : messages)
+            foreach (var m in panelOpen ? messages.Skip(messages.Count - 1).ToList() : messages)
             {
                 float fit = Mathf.Min(w, gui.Toast.CalcSize(new GUIContent(m.Text)).x + 36f);
                 float h = Mathf.Max(30f, gui.Toast.CalcHeight(new GUIContent(m.Text), fit - 24f) + 12f);
@@ -128,7 +128,7 @@ namespace Huewood.Game
             string[] labels = { "Túi (I)", "Làm (C)", "Việc (J)" };
             for (int i = 0; i < 3; i++)
             {
-                if (!gui.Button(new Rect(r.x + i * 66f, r.y, 64f, r.height), labels[i]) || game.Ui.IsOpen) continue;
+                if (!gui.Button(new Rect(r.x + i * 66f, r.y, 64f, r.height), labels[i], !game.Ui.IsOpen)) continue;
                 game.Open(i == 0 ? new BagPanel() : i == 1 ? (GamePanel)new CraftPanel() : new QuestPanel());
             }
         }

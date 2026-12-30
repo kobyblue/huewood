@@ -23,6 +23,13 @@ namespace Huewood.Core
             });
         }
 
+        // Tán cây che khuất mấy ô này, đá mọc ở đó thì người chơi vấp mà không thấy
+        bool BehindMotherTree(int x, int y)
+        {
+            int up = y - world.Region.treeY;
+            return up > 0 && up <= 8 && Math.Abs(x - world.Region.treeX) <= 4;
+        }
+
         void Grow(int amount)
         {
             var free = new List<int>();
@@ -30,7 +37,7 @@ namespace Huewood.Core
             for (int i = 0; i < world.RegionState.tiles.Length; i++)
             {
                 int x = i % w, y = i / w;
-                if (world.IsFree(x, y) && !world.Tile(x, y).tilled && !world.IsWakeSpot(x, y) && !world.IsDoorstep(x, y)) free.Add(i);
+                if (world.IsFree(x, y) && !world.Tile(x, y).tilled && !world.IsWakeSpot(x, y) && !world.IsDoorstep(x, y) && !BehindMotherTree(x, y)) free.Add(i);
             }
             for (int n = 0; n < amount && free.Count > 0; n++)
             {

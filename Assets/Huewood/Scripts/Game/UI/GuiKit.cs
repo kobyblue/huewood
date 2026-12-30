@@ -83,6 +83,8 @@ namespace Huewood.Game
             return hit;
         }
 
+        public float WidthOfButton(string label) { return button.CalcSize(new GUIContent(label)).x + 32f; }
+
         // Khung cửa sổ giữa màn hình, làm tối phần phía sau
         public Rect Window(float w, float h, string heading)
         {

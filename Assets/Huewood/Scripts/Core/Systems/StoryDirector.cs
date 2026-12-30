@@ -124,6 +124,7 @@ namespace Huewood.Core
 
             for (int dy = -1; dy <= 1; dy++) Overgrow(column(2), bestRow + dy);
             Uncover(column(1), bestRow);
+            Uncover(column(1), bestRow - 1);    // để tán cây phía trước không che mất Finn
             s.World.AddProp(PropKinds.FinnTrap, 1, column(1), bestRow);
             for (int n = 1; n <= 3; n++)
             {
