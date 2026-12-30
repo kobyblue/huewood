@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.Text.RegularExpressions;
 using Huewood.Core;
 using Huewood.Game;
 using NUnit.Framework;
@@ -121,6 +122,56 @@ namespace Huewood.Tests
             Assert.AreEqual(100, s.Energy.Current);
             s.God.JumpTo(Season.Winter);
             Assert.AreEqual(110, s.Energy.Current);
+        }
+
+        // Quay mặt về ô nào thì chỉ người đứng ở ô đó được chọn
+        [Test]
+        public void FacingATilePicksOnlyWhoStandsThere()
+        {
+            s.Villagers.Meet("willow");
+            var w = s.Villagers.WalkerOf("willow");
+            s.State.player.x = w.X;
+            s.State.player.y = w.Y - 1f;
+            int x = (int)System.Math.Floor(w.X), y = (int)System.Math.Floor(w.Y);
+            Assert.AreEqual("willow", s.Villagers.FacedAt(x, y).Single().id);
+            Assert.IsEmpty(s.Villagers.FacedAt(x, y - 2));
+        }
+
+        // Bản lưu từ lúc game mới có Chương 1 không có các mục của Chương 2
+        [Test]
+        public void ChapterOneSaveContinuesIntoChapterTwo()
+        {
+            Housed("willow");
+            s.State.story.flags.Clear();
+            s.Story.Set(StoryFlags.ChapterOneDone);
+            string json = UnityEngine.JsonUtility.ToJson(s.State);
+            string old = Regex.Replace(json, "\"village\":.*\"difficulty\"", "\"difficulty\"");
+            old = Regex.Replace(old, ",\"work\":.*?\"costumeId\":\"[^\"]*\"", "");
+            StringAssert.DoesNotContain("pantry", old);
+            StringAssert.DoesNotContain("affinity", old);
+
+            var state = UnityEngine.JsonUtility.FromJson<GameState>(old);
+            Assert.IsTrue(SaveUpgrader.Prepare(state, db));
+            var again = new GameSession(db, state);
+            for (int i = 0; i < 3; i++) again.Clock.Sleep();
+            Assert.IsTrue(again.Story.Has(StoryFlags.ChapterTwoStart));
+            Assert.AreEqual(0, again.Meals.Portions);
+            Assert.AreEqual(WorkKind.None, again.Work.WorkOf("willow"));
+        }
+
+        // Oliver dọn vào lúc sáng sớm: hôm đó chưa ai đói, người chơi có trọn một ngày để góp đồ ăn
+        [Test]
+        public void NobodyIsHungryOnTheMorningTheVillageOpens()
+        {
+            Housed("willow");
+            s.State.story.flags.Remove(StoryFlags.VillageOpen);
+            s.State.village.openDay = 0;
+            s.Events.Subscribe<DayStarted>(_ => s.Story.Set(StoryFlags.VillageOpen));
+            s.Clock.Sleep();
+            Assert.IsTrue(s.Work.IsOpen);
+            Assert.IsFalse(s.Villagers.IsHungry("willow"));
+            s.Clock.Sleep();
+            Assert.IsTrue(s.Villagers.IsHungry("willow"));
         }
 
         [Test]

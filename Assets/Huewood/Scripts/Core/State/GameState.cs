@@ -153,6 +153,7 @@ namespace Huewood.Core
     {
         public List<ItemStack> pantry = new List<ItemStack>();  // đồ ăn của cả làng
         public int feastDay;                                    // ngày Rosie làm tiệc
+        public int openDay;                                     // ngày làng bắt đầu giao việc và góp đồ ăn
         public List<string> report = new List<string>();        // kết quả làm việc đêm qua
     }
 

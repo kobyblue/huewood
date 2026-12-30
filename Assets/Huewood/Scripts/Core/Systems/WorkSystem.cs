@@ -41,6 +41,7 @@ namespace Huewood.Core
             this.events = events;
             this.rng = rng;
             events.Subscribe<DayStarted>(e => StartDay(e.Day));
+            events.Subscribe<FlagSet>(e => { if (e.Flag == StoryFlags.VillageOpen) state.village.openDay = clock.Day; });
             events.Subscribe<FlagSet>(e => { if (e.Flag == StoryFlags.FinnSick || e.Flag == "open_c2_8") ComeHome(); });
         }
 
@@ -102,7 +103,8 @@ namespace Huewood.Core
 
         void StartDay(int day)
         {
-            if (!IsOpen) return;
+            // Vừa mở sáng nay thì để người chơi có một ngày chuẩn bị đồ ăn
+            if (!IsOpen || state.village.openDay == day) return;
             state.village.report.Clear();
             foreach (var v in villagers.Housed.ToList())
             {

@@ -67,8 +67,8 @@ namespace Huewood.Game
         // Quả chưa chín thì còn xanh
         static string Unripe(string row)
         {
-            foreach (char c in "rRGyoOVEwW") row = row.Replace(c, c == 'E' || c == 'w' || c == 'W' ? '.' : 'l');
-            return row;
+            foreach (char c in "rRGyoOV") row = row.Replace(c, 'l');
+            return row.Replace('e', 'g').Replace('z', 'l').Replace('w', 'e').Replace('W', 'e');
         }
 
         static string[] RipeCrop(string id)
@@ -442,7 +442,7 @@ namespace Huewood.Game
                 im[x + 6, 26] = im[x + 12, 30] = im[x + 24, 25] = im[x + 29, 38] = im[x + 9, 41] = 0xFFFFF3C9;
             }
             // lò sưởi
-            Rect(im, 98, 34, 44, 50, StoneDark); for (int y = 34; y < 84; y += 7) for (int x = 98 + y % 2 * 5; x < 140; x += 11) Rect(im, x, y + 1, 9, 5, Stone);
+            Rect(im, 98, 34, 44, 50, StoneDark); for (int y = 34; y < 80; y += 7) for (int x = 98 + y % 2 * 5; x < 142; x += 11) Rect(im, x, y + 1, Math.Min(9, 142 - x), 5, Stone);
             Rect(im, 94, 30, 52, 5, Wood); Rect(im, 108, 54, 24, 30, 0xFF2E2430);
             Disc(im, 120, 78, 9, 8, 0xFFF08A35); Disc(im, 120, 76, 5, 9, 0xFFFBC45C); Disc(im, 120, 79, 3, 5, 0xFFFFF3C9); Rect(im, 110, 81, 20, 3, WoodDark);
             foreach (int x in new[] { 60, 176 }) { Rect(im, x, 6, 1, 8, 0xFF3A2A35); Disc(im, x + 0.5, 18, 5, 5, 0xFFFFE3A0); }

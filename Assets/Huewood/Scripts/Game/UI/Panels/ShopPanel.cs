@@ -64,7 +64,7 @@ namespace Huewood.Game
         {
             gui.Fill(row, GuiKit.PaperDark);
             gui.Icon(new Rect(row.x + 6f, row.y + 6f, 32f, 32f), art.Item(item.id));
-            GUI.Label(new Rect(row.x + 46f, row.y + 4f, 230f, 20f), item.name + ": " + item.buyPrice + " xu", gui.Bold);
+            GUI.Label(new Rect(row.x + 46f, row.y + 4f, 234f, 20f), item.name + ": " + item.buyPrice + " xu", gui.Bold);
             var crop = s.Db.Crops.FirstOrDefault(c => c.seedItemId == item.id);
             string note = "";
             if (crop != null)
@@ -88,8 +88,8 @@ namespace Huewood.Game
             int have = s.Inventory.Count(item.id);
             gui.Fill(row, GuiKit.PaperDark);
             gui.Icon(new Rect(row.x + 6f, row.y + 7f, 32f, 32f), art.Item(item.id));
-            GUI.Label(new Rect(row.x + 46f, row.y + 4f, 98f, 20f), item.name, gui.Small);
-            GUI.Label(new Rect(row.x + 46f, row.y + 24f, 98f, 18f), "x" + have + ",  " + s.Shop.NextSellPrice(item) + " xu", gui.Small);
+            GUI.Label(new Rect(row.x + 46f, row.y + 2f, 98f, 30f), item.name, gui.Small);
+            GUI.Label(new Rect(row.x + 46f, row.y + 29f, 98f, 18f), "x" + have + ",  " + s.Shop.NextSellPrice(item) + " xu", gui.Small);
             if (gui.Button(new Rect(row.x + 144f, row.y + 11f, 48f, 26f), "Bán 1")) s.Shop.Sell(item, 1);
             // Ghi tổng tiền thật nhận được, vì các món vượt giới hạn trong ngày có giá thấp hơn
             string sellAll = "Bán hết\n" + s.Shop.SellValue(item, have).ToString("N0") + " xu";

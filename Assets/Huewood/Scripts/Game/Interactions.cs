@@ -134,16 +134,17 @@ namespace Huewood.Game
 
         // ---------- Người và mèo ----------
 
-        // Dân làng đứng cạnh mèo hay Cây Mẹ thì phải quay mặt về phía họ, để không che mất cửa hàng và chỗ ngủ
+        // Quay mặt về ai thì nói với người đó. Quay mặt về mèo thì luôn là mèo, dù có người đứng sát bên.
+        // Cạnh mèo hay Cây Mẹ thì phải quay mặt về phía họ, để không che mất cửa hàng và chỗ ngủ.
         Option Villager(int targetX, int targetY)
         {
-            var who = Session.Villagers.Nearby;
+            var region = Session.World.Region;
+            if (targetX == region.catX && targetY == region.catY) return null;
+            // Hai người đứng chồng lên nhau thì ai đang có chuyện muốn nói được chọn trước
+            var faced = Session.Villagers.FacedAt(targetX, targetY).ToList();
+            var who = faced.FirstOrDefault(v => Session.Director.TalkScene(v.id) != null) ?? faced.FirstOrDefault();
+            if (who == null && !Session.Player.NearCat && !Session.Player.NearMotherTree) who = Session.Villagers.Nearby;
             if (who == null) return null;
-            if (Session.Player.NearCat || Session.Player.NearMotherTree)
-            {
-                var at = Session.Villagers.WalkerOf(who.id);
-                if (Mathf.Abs(at.X - targetX - 0.5f) > 0.8f || Mathf.Abs(at.Y - targetY - 0.4f) > 0.8f) return null;
-            }
             return Make("Nói chuyện với " + who.name, () => TalkTo(who));
         }
 

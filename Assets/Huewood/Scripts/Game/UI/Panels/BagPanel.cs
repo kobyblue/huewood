@@ -11,6 +11,7 @@ namespace Huewood.Game
         const float Cell = 56f;
 
         string selected;
+        Vector2 scroll;
 
         public override void Update(GameController game, PlayerInput input, float dt) { if (input.Bag || input.Interact) game.Ui.Close(); }
 
@@ -22,9 +23,13 @@ namespace Huewood.Game
 
             // Món nhiều hơn một chồng thì chiếm nhiều ô
             int stack = s.Db.Balance.stackSize, cell = 0;
+            int rows = (Mathf.Max(s.Inventory.Slots, s.Inventory.UsedSlots) + Columns - 1) / Columns;
+            var grid = new Rect(0f, 0f, Columns * Cell, rows * Cell);
+            scroll = GUI.BeginScrollView(new Rect(r.x + 24f, r.y + 56f, grid.width + 18f, 3f * Cell + 6f), scroll, grid);
             foreach (var i in s.Inventory.Items.Where(i => s.Db.Item(i.id).category != ItemCategory.Keepsake).ToList())
-                for (int left = i.count; left > 0; left -= stack) DrawCell(r, cell++, i.id, Mathf.Min(left, stack), gui, art);
-            for (; cell < s.Inventory.Slots; cell++) DrawCell(r, cell, null, 0, gui, art);
+                for (int left = i.count; left > 0; left -= stack) DrawCell(grid, cell++, i.id, Mathf.Min(left, stack), gui, art);
+            for (; cell < s.Inventory.Slots; cell++) DrawCell(grid, cell, null, 0, gui, art);
+            GUI.EndScrollView();
 
             GUI.Label(new Rect(r.x + 24f, r.y + 236f, 340f, 20f), "Đồ kỷ niệm (không chiếm ô, không rơi mất)", gui.Small);
             var kept = s.Inventory.Items.Where(i => s.Db.Item(i.id).category == ItemCategory.Keepsake).ToList();
@@ -40,9 +45,9 @@ namespace Huewood.Game
             if (gui.Button(new Rect(r.x + 240f, r.y + 368f, 160f, 36f), "Đóng")) game.Ui.Close();
         }
 
-        void DrawCell(Rect window, int index, string id, int count, GuiKit gui, ArtLibrary art)
+        void DrawCell(Rect grid, int index, string id, int count, GuiKit gui, ArtLibrary art)
         {
-            DrawCell(new Rect(window.x + 24f + index % Columns * Cell, window.y + 56f + index / Columns * Cell, Cell - 6f, Cell - 6f), id, count, gui, art);
+            DrawCell(new Rect(grid.x + index % Columns * Cell, grid.y + index / Columns * Cell, Cell - 6f, Cell - 6f), id, count, gui, art);
         }
 
         void DrawCell(Rect r, string id, int count, GuiKit gui, ArtLibrary art)

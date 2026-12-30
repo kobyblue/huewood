@@ -61,7 +61,7 @@ namespace Huewood.Game
             gui.Icon(new Rect(row.x + 10f, row.y + 10f, 40f, 40f), string.IsNullOrEmpty(recipe.outputToolId) ? art.Item(recipe.outputItemId) : art.Tool(recipe.outputToolId));
             string extra = recipe.needsBench ? " (bàn)" : made != null && made.energy > 0 ? ": +" + s.Meals.EnergyOf(made) + " năng lượng, có " + s.Inventory.Count(made.id) : "";
             GUI.Label(new Rect(row.x + 62f, row.y + 3f, 390f, 20f), s.Crafting.NameOf(recipe) + extra, gui.Bold);
-            GUI.Label(new Rect(row.x + 62f, row.y + 22f, 390f, 18f), recipe.description, gui.Small);
+            GUI.Label(new Rect(row.x + 62f, row.y + 22f, 390f, 18f), made != null && made.energy > 0 ? "Bán được " + made.sellPrice + " xu, mời dân làng ăn cũng được" : recipe.description, gui.Small);
             GUI.Label(new Rect(row.x + 62f, row.y + 40f, 390f, 18f), CostText(recipe, cost, s), s.Inventory.HasAll(cost) && s.Inventory.Money >= recipe.money ? gui.Small : gui.Warning);
             if (s.Crafting.IsOwned(recipe)) GUI.Label(new Rect(row.x + 456f, row.y + 14f, 100f, 32f), "Đã có", gui.Center);
             else if (gui.Button(new Rect(row.x + 456f, row.y + 14f, 100f, 32f), recipe.needsStove ? "Nấu" : "Làm", s.Crafting.WhyNot(recipe) == null)) s.Crafting.Craft(recipe);

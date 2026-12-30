@@ -37,7 +37,7 @@ namespace Huewood.Game
             for (int i = 0; i < saves.Length; i++)
             {
                 var row = new Rect(r.x + 24f, r.y + 60f + i * 82f, 512f, 74f);
-                gui.Fill(row, i == game.SaveSlot && saves[i] != null ? GuiKit.Orange : GuiKit.PaperDark);
+                gui.Fill(row, i == game.SaveSlot && saves[i] != null && overwriting != i ? GuiKit.Orange : GuiKit.PaperDark);
                 GUI.Label(new Rect(row.x + 14f, row.y + 8f, 340f, 20f), "Ô " + (i + 1) + (saves[i] == null ? ": trống" : ": ngày " + saves[i].clock.day + ", " + SeasonOf(saves[i], game)), gui.Bold);
                 if (overwriting == i) { DrawOverwrite(row, i, game, gui); continue; }
                 if (saves[i] != null) GUI.Label(new Rect(row.x + 14f, row.y + 31f, 340f, 36f), About(saves[i], game), gui.Small);

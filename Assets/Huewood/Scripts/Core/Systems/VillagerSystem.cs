@@ -181,6 +181,14 @@ namespace Huewood.Core
             }
         }
 
+        // Những người đứng đúng chỗ người chơi đang quay mặt tới, gần nhất trước
+        public IEnumerable<VillagerDef> FacedAt(int x, int y)
+        {
+            return Met.Where(v => !IsAway(v.id) && player.Near(walkers[v.id].X, walkers[v.id].Y, TalkDistance)
+                    && Math.Abs(walkers[v.id].X - x - 0.5f) <= 0.8f && Math.Abs(walkers[v.id].Y - y - 0.4f) <= 0.8f)
+                .OrderBy(v => Math.Abs(walkers[v.id].X - x - 0.5f) + Math.Abs(walkers[v.id].Y - y - 0.4f));
+        }
+
         // ---------- Thân thiết và cấp nghề ----------
 
         // Bắt đầu tính từ chương 2

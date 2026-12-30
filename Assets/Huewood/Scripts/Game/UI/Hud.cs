@@ -171,7 +171,7 @@ namespace Huewood.Game
         {
             var quests = game.Session.Quests;
             float y = 74f;
-            foreach (var q in quests.Active.OrderBy(q => q.order).Take(MaxQuests))
+            foreach (var q in quests.Active.OrderBy(q => q.side).ThenBy(q => q.order).Take(MaxQuests))
             {
                 var next = q.objectives.FirstOrDefault(o => !quests.IsMet(o)) ?? q.objectives[q.objectives.Length - 1];
                 string text = next.text + (next.count > 1 ? " " + quests.Progress(next) + "/" + next.count : "");
@@ -212,7 +212,7 @@ namespace Huewood.Game
                 var r = new Rect(bar.x + 7f + place * size, bar.y + 6f, 46f * k, 46f * k);
                 DrawSlot(r, k, game.SelectedSlot == i, art.Slot(slot), place < 9 ? (place + 1).ToString() : "");
                 string itemId = slot.Crop != null ? slot.Crop.seedItemId : slot.Item != null && !slot.Item.isBow ? slot.Item.id : null;
-                if (itemId != null) GUI.Label(new Rect(r.x + 3f, r.yMax - 20f, r.width - 7f, 18f), s.Inventory.Count(itemId).ToString(), gui.Count);
+                if (itemId != null) GUI.Label(new Rect(r.xMax - 30f, r.yMax - 20f, 26f, 18f), s.Inventory.Count(itemId).ToString(), gui.Count);
                 if (slot.Tool != null && s.Tools.Condition(slot.Tool) < 1f)
                 {
                     float left = s.Tools.Condition(slot.Tool);

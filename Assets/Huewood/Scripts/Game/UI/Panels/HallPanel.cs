@@ -19,8 +19,8 @@ namespace Huewood.Game
             gui.Picture(new Rect(left, top, 240f * k, 135f * k), art.HallInside(!s.Villagers.AllHealed));
             var people = s.Villagers.AtHall.ToList();
             for (int i = 0; i < people.Count; i++) gui.Portrait(SeatOf(i, people.Count), art.Villager(people[i].id, s.Villagers.Wearing(people[i].id))[0, 0]);
-            gui.Portrait(new Rect(GuiKit.Width / 2f + 214f, 296f, 52f, 52f), art.Cat[Time.time % 3.4f > 3.2f ? 1 : 0]);
             gui.Picture(new Rect(GuiKit.Width / 2f - 264f, 296f, 528f, 104f), art.LongTable);
+            gui.Portrait(new Rect(GuiKit.Width / 2f + 206f, 266f, 56f, 56f), art.Cat[Time.time % 3.4f > 3.2f ? 1 : 0]);
         }
 
         static Rect SeatOf(int i, int count) { return new Rect(GuiKit.Width / 2f - count * 48f + i * 96f + 8f, 196f, 80f, 116f); }

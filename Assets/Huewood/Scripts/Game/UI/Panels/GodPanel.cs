@@ -130,7 +130,7 @@ namespace Huewood.Game
             if (Button("3 quà")) s.God.Give(ItemCategory.Gift, 3);
             if (Button("Mọc đồ nhặt")) s.God.GrowForage();
 
-            Row("Vé may mắn", 3);
+            Row("Vé của mèo", 3);
             if (Button("+1 vé")) s.God.AddTickets(1);
             if (Button("+20 vé")) s.God.AddTickets(20);
             if (Button("+10 mảnh")) s.God.AddShards(10);
