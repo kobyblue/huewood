@@ -1,38 +1,56 @@
+using System;
 using UnityEngine;
 
 namespace Huewood.Game
 {
-    // Nơi duy nhất đọc bàn phím và chuột. Muốn đổi phím hay chuyển sang Input System thì chỉ sửa file này.
+    // Nơi duy nhất đọc bàn phím và chuột. Phím nào làm việc gì xem KeyMap. Muốn chuyển sang Input System thì chỉ sửa file này.
     public class PlayerInput
     {
+        static readonly KeyCode[] AllKeys = (KeyCode[])Enum.GetValues(typeof(KeyCode));
+
         public PlayerInput() { Input.imeCompositionMode = IMECompositionMode.Off; } // tránh bộ gõ tiếng Việt nuốt phím
 
+        static bool Held(GameKey key) { return Input.GetKey(KeyMap.Get(key)); }
+        static bool Pressed(GameKey key) { return Input.GetKeyDown(KeyMap.Get(key)); }
+
+        // Phím mũi tên lúc nào cũng dùng được
         public Vector2 Move
         {
             get
             {
                 var m = Vector2.zero;
-                if (Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow)) m.x -= 1f;
-                if (Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow)) m.x += 1f;
-                if (Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow)) m.y -= 1f;
-                if (Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow)) m.y += 1f;
+                if (Held(GameKey.Left) || Input.GetKey(KeyCode.LeftArrow)) m.x -= 1f;
+                if (Held(GameKey.Right) || Input.GetKey(KeyCode.RightArrow)) m.x += 1f;
+                if (Held(GameKey.Down) || Input.GetKey(KeyCode.DownArrow)) m.y -= 1f;
+                if (Held(GameKey.Up) || Input.GetKey(KeyCode.UpArrow)) m.y += 1f;
                 return m;
             }
         }
 
         public bool Cancel { get { return Input.GetKeyDown(KeyCode.Escape); } }
-        public bool Interact { get { return Input.GetKeyDown(KeyCode.E); } }
+        public bool Interact { get { return Pressed(GameKey.Interact); } }
         // Sang câu thoại tiếp theo
-        public bool Next { get { return Interact || Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return); } }
-        public bool Bag { get { return Input.GetKeyDown(KeyCode.I) || Input.GetKeyDown(KeyCode.Tab); } }
-        public bool Craft { get { return Input.GetKeyDown(KeyCode.C); } }
-        public bool Quests { get { return Input.GetKeyDown(KeyCode.J); } }
+        public bool Next { get { return Interact || Pressed(GameKey.Use) || Input.GetKeyDown(KeyCode.Return); } }
+        public bool Bag { get { return Pressed(GameKey.Bag) || Input.GetKeyDown(KeyCode.Tab); } }
+        public bool Craft { get { return Pressed(GameKey.Craft); } }
+        public bool Quests { get { return Pressed(GameKey.Quests); } }
+        public bool Village { get { return Pressed(GameKey.Village); } }
 
         // Đổi dạng nông cụ vạn năng
-        public bool Form { get { return Input.GetKeyDown(KeyCode.Q); } }
+        public bool Form { get { return Pressed(GameKey.Form); } }
         public bool God { get { return Input.GetKeyDown(KeyCode.F1); } }
 
-        // Phím số 1 đến 9, trả về 0 đến 8. -1 = không bấm.
+        // Phím vừa bấm, để gán lại phím. None = chưa bấm gì.
+        public KeyCode AnyKey
+        {
+            get
+            {
+                foreach (var key in AllKeys) if (key < KeyCode.Mouse0 && Input.GetKeyDown(key)) return key;
+                return KeyCode.None;
+            }
+        }
+
+        // Phím số vừa bấm, tính từ 0. -1 = không bấm.
         public int Number
         {
             get
@@ -42,7 +60,7 @@ namespace Huewood.Game
             }
         }
 
-        public bool UseKey { get { return Input.GetKey(KeyCode.Space); } }
+        public bool UseKey { get { return Held(GameKey.Use); } }
         public bool UseMouse { get { return Input.GetMouseButton(0); } }
         public Vector3 MousePosition { get { return Input.mousePosition; } }
 

@@ -1,4 +1,5 @@
 using System.IO;
+using System.Linq;
 using Huewood.Game;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -39,16 +40,17 @@ namespace Huewood.EditorTools
         }
 
         [MenuItem("Huewood/Mở thư mục bản lưu")]
-        static void OpenSaveFolder() { EditorUtility.RevealInFinder(SavePath); }
+        static void OpenSaveFolder() { EditorUtility.RevealInFinder(SavePath(0)); }
 
         [MenuItem("Huewood/Xóa bản lưu")]
         static void DeleteSave()
         {
-            if (!File.Exists(SavePath)) { Debug.Log("[Huewood] Chưa có bản lưu nào."); return; }
-            if (EditorUtility.DisplayDialog("Xóa bản lưu", "Xóa bản lưu hiện tại? Không khôi phục lại được.", "Xóa", "Hủy")) File.Delete(SavePath);
+            var saves = Enumerable.Range(0, SaveService.Slots).Select(SavePath).Where(File.Exists).ToList();
+            if (saves.Count == 0) { Debug.Log("[Huewood] Chưa có bản lưu nào."); return; }
+            if (EditorUtility.DisplayDialog("Xóa bản lưu", "Xóa cả " + saves.Count + " ô lưu đang có? Không khôi phục lại được.", "Xóa", "Hủy")) saves.ForEach(File.Delete);
         }
 
-        static string SavePath { get { return Path.Combine(Application.persistentDataPath, SaveService.FileName); } }
+        static string SavePath(int slot) { return Path.Combine(Application.persistentDataPath, SaveService.FileName(slot)); }
 
         // Phòng khi scene Main bị hỏng hoặc mất
         [MenuItem("Huewood/Tạo lại scene Main")]

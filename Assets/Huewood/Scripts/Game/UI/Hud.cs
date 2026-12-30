@@ -84,7 +84,8 @@ namespace Huewood.Game
             return ToolbarRect().Contains(p) || MenuRect.Contains(p) || (game.HasUniversal && UniversalRect().Contains(p)) || (game.ChoosingForm && FormsRect().Contains(p));
         }
 
-        static Rect MenuRect { get { return new Rect(12f, 100f, 196f, 26f); } }
+        // Có làng rồi thì thêm một hàng nút
+        Rect MenuRect { get { return new Rect(12f, 100f, 196f, game.Session.Work.IsOpen ? 56f : 26f); } }
 
         // Nông cụ vạn năng nằm ở ô riêng bên trái, không tính vào hàng ô
         int First { get { return game.HasUniversal ? 1 : 0; } }
@@ -135,7 +136,8 @@ namespace Huewood.Game
             int minutes = (int)s.Clock.Minutes / 10 * 10;
             GUI.Label(new Rect(r.x + 12f, r.y + 7f, 100f, 22f), "Ngày " + s.Clock.Day, gui.Bold);
             GUI.Label(new Rect(r.x + 112f, r.y + 7f, 72f, 22f), (minutes / 60).ToString("00") + ":" + (minutes % 60).ToString("00"), gui.Bold);
-            GUI.Label(new Rect(r.x + 12f, r.y + 29f, 172f, 22f), s.Inventory.Money.ToString("N0") + " xu", gui.Text);
+            GUI.Label(new Rect(r.x + 12f, r.y + 29f, 100f, 22f), s.Inventory.Money.ToString("N0") + " xu", gui.Text);
+            GUI.Label(new Rect(r.x + 112f, r.y + 29f, 80f, 22f), Seasons.Name(s.Clock.Season) + " " + s.Clock.SeasonDay, gui.Text);
             gui.Bar(new Rect(r.x + 12f, r.y + 55f, 172f, 18f), s.Energy.Current / (float)s.Energy.Max,
                 s.Energy.Current * 5 > s.Energy.Max ? GuiKit.Green : GuiKit.Orange, "Năng lượng " + s.Energy.Current);
         }
@@ -143,11 +145,15 @@ namespace Huewood.Game
         void DrawMenu()
         {
             var r = MenuRect;
-            string[] labels = { "Túi (I)", "Làm (C)", "Việc (J)" };
-            for (int i = 0; i < 3; i++)
+            GameKey[] keys = { GameKey.Bag, GameKey.Craft, GameKey.Quests, GameKey.Village };
+            string[] labels = { "Túi", "Làm", "Việc", "Làng" };
+            bool village = game.Session.Work.IsOpen;
+            for (int i = 0; i < (village ? 4 : 3); i++)
             {
-                if (!gui.Button(new Rect(r.x + i * 66f, r.y, 64f, r.height), labels[i], !game.Ui.IsOpen)) continue;
-                game.Open(i == 0 ? new BagPanel() : i == 1 ? (GamePanel)new CraftPanel() : new QuestPanel());
+                var b = village ? new Rect(r.x + i % 2 * 99f, r.y + i / 2 * 30f, 97f, 26f) : new Rect(r.x + i * 66f, r.y, 64f, 26f);
+                string key = KeyMap.Name(keys[i]);
+                if (!gui.Button(b, key.Length == 1 ? labels[i] + " (" + key + ")" : labels[i], !game.Ui.IsOpen)) continue;
+                game.Open(i == 0 ? new BagPanel() : i == 1 ? (GamePanel)new CraftPanel() : i == 2 ? (GamePanel)new QuestPanel() : new VillagePanel());
             }
         }
 
@@ -191,7 +197,7 @@ namespace Huewood.Game
                 var box = UniversalRect();
                 gui.Box(box);
                 var r = new Rect(box.x + 7f, box.y + 6f, 46f * k, 46f * k);
-                DrawSlot(r, k, game.SelectedSlot == 0, art.Tool(game.UniversalNow.id), "Q");
+                DrawSlot(r, k, game.SelectedSlot == 0, art.Tool(game.UniversalNow.id), KeyMap.Name(GameKey.Form).Length == 1 ? KeyMap.Name(GameKey.Form) : "");
                 // Đang cầm sẵn mà bấm vào thì hiện các dạng
                 if (!game.Ui.IsOpen && GUI.Button(r, GUIContent.none, GUIStyle.none))
                 {
@@ -270,7 +276,7 @@ namespace Huewood.Game
         void DrawHint()
         {
             if (hint == null) return;
-            var r = new Rect(12f, 134f, 230f, 0f);
+            var r = new Rect(12f, MenuRect.yMax + 8f, 230f, 0f);
             float h = Mathf.Max(48f, gui.Small.CalcHeight(new GUIContent(hint), 164f) + 4f);
             r.height = h + 16f;
             gui.Box(r);

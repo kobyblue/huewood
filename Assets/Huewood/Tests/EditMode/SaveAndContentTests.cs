@@ -44,7 +44,7 @@ namespace Huewood.Tests
         [Test]
         public void BrokenSaveIsIgnoredButKept()
         {
-            string path = Path.Combine(folder, SaveService.FileName);
+            string path = Path.Combine(folder, SaveService.FileName(0));
             File.WriteAllText(path, "không phải json");
             Assert.IsNull(new SaveService(folder).Load(TestGame.CreateDb()));
             Assert.IsTrue(File.Exists(path + ".broken"));

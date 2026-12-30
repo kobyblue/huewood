@@ -479,6 +479,9 @@ namespace Huewood.Game
                 case 'a': return 0xFFF09A3E; case 'A': return 0xFFC96F28; case 'k': return 0xFF2E2430; case 'm': return 0xFFE8798A;
                 case 'h': return 0xFF53382F; case 'x': return 0xFF33303F; case 'f': return 0xFFF6CDA6; case 'u': return 0xFFD5D0C8;
                 case 'R': return 0xFFD9534F; case 'j': return 0xFF4A5478;
+                case 'e': return 0xFFCBE8A0; case 'i': return 0xFF2F6B3C; case 'G': return 0xFFDDB04A; case 'O': return 0xFFC9652A;
+                case 'V': return 0xFF8A6BC9; case 'z': return 0xFFBFE3F2; case 'M': return 0xFFB5623F; case 'E': return 0xFFF2B8C6;
+                case 'S': return Stone; case 'D': return StoneDark; case 'L': return StoneLight;
                 default: return 0;
             }
         }

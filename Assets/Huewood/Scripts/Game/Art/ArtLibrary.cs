@@ -9,19 +9,32 @@ namespace Huewood.Game
     // Nơi duy nhất cấp hình cho game. File dữ liệu có gắn hình thật thì dùng hình đó, không thì vẽ hình tạm.
     public class ArtLibrary
     {
-        public readonly ArtPair[] Grass, Flowers, Cat;
+        // Những hình đổi theo mùa
+        class SeasonArt
+        {
+            public ArtPair[] Grass, Details;
+            public ArtPair MotherTree;
+            public readonly Dictionary<string, ArtPair[]> Nodes = new Dictionary<string, ArtPair[]>();
+        }
+
+        public readonly ArtPair[] Cat;
         public readonly ArtPair[,] Player;   // [hướng, bước chân]
-        public readonly ArtPair SoilDry, SoilWet, MotherTree;
-        public readonly ArtPair Scaffold, BootTrack, BeastTrack, FinnTrap, Arrow, Child, Colleague, Faceless;
+        public readonly ArtPair SoilDry, SoilWet;
+        public readonly ArtPair BootTrack, BeastTrack, FinnTrap, HazelCamp, ClosedBell, Arrow, Child, Colleague, Faceless;
         public readonly Sprite Shadow, BigShadow, White, Frame;
 
         readonly Dictionary<string, ArtPair> items = new Dictionary<string, ArtPair>();
         readonly Dictionary<string, ArtPair> tools = new Dictionary<string, ArtPair>();
         readonly Dictionary<string, ArtPair[]> crops = new Dictionary<string, ArtPair[]>();
-        readonly Dictionary<string, ArtPair[]> nodes = new Dictionary<string, ArtPair[]>();
+        readonly SeasonArt[] seasons = new SeasonArt[Seasons.Count];   // vẽ khi tới mùa đó
+        readonly ContentCatalog content;
 
         readonly Dictionary<string, ArtPair[]> buildings = new Dictionary<string, ArtPair[]>();   // [nguyên vẹn, bị hỏng]
-        readonly Dictionary<string, ArtPair[,]> villagers = new Dictionary<string, ArtPair[,]>();
+        readonly Dictionary<string, ArtPair> grayCorners = new Dictionary<string, ArtPair>();
+        readonly Dictionary<int, ArtPair> scaffolds = new Dictionary<int, ArtPair>();
+        readonly Dictionary<string, ArtPair[,]> villagers = new Dictionary<string, ArtPair[,]>();   // id, hoặc id trang phục
+        readonly Sprite[] hallInside = new Sprite[2];   // [đủ màu, còn góc xám]
+        Sprite longTable;
         readonly Dictionary<string, ArtPair> animals = new Dictionary<string, ArtPair>();
         readonly Dictionary<string, ArtPair> portraits = new Dictionary<string, ArtPair>();
 
@@ -30,13 +43,11 @@ namespace Huewood.Game
 
         public ArtLibrary(ContentCatalog content)
         {
-            Grass = Many(4, i => PixelArt.Grass(i), Center);
-            Flowers = Many(4, i => PixelArt.Flower(i), Center);
+            this.content = content;
             Cat = Many(2, i => PixelArt.Cat(i), Foot);
             Player = Poses((d, f) => PixelArt.Player(d, f));
             SoilDry = ArtPair.FromImg(PixelArt.Soil(false), Center);
             SoilWet = ArtPair.FromImg(PixelArt.Soil(true), Center);
-            MotherTree = ArtPair.FromImg(PixelArt.MotherTree(), Foot);
             Shadow = ArtPair.ToSprite(PixelArt.Shadow(14, 5), Center);
             BigShadow = ArtPair.ToSprite(PixelArt.Shadow(84, 22), Center);
 
@@ -56,18 +67,14 @@ namespace Huewood.Game
                 tools[a.def.id] = a.icon != null ? ArtPair.FromSprite(a.icon) : ArtPair.FromImg(PixelArt.ToolIcon((int)a.def.kind, a.def.level), Center);
             foreach (var a in content.Crops)
                 crops[a.def.id] = HasSprites(a.stages, 4) ? a.stages.Select(ArtPair.FromSprite).ToArray()
-                    : Many(4, stage => PixelArt.Crop(PlaceholderCrop(a.def.id), stage), Foot);
-            foreach (var a in content.Nodes)
-                nodes[a.def.id] = HasSprites(a.variants, 1) ? a.variants.Select(ArtPair.FromSprite).ToArray()
-                    : a.def.tool == ToolKind.Axe ? Many(3, i => PixelArt.Tree(i, a.def.requiredLevel > 1), Foot)
-                    : Many(1, i => PixelArt.Rock(), Foot);
+                    : Many(4, stage => PixelArt.Crop(a.def.id, stage), Foot);
             foreach (var a in content.Buildings)
                 buildings[a.def.id] = a.sprite != null ? new[] { ArtPair.FromSprite(a.sprite), ArtPair.FromSprite(a.sprite) }
                     : Many(2, i => PixelArt.Building(a.def.id, i == 1), Foot);
             foreach (var a in content.Animals)
                 animals[a.def.id] = a.sprite != null ? ArtPair.FromSprite(a.sprite) : ArtPair.FromImg(PixelArt.Animal(a.def.id), Foot);
 
-            Scaffold = ArtPair.FromImg(PixelArt.Scaffold(), Foot);
+            ClosedBell = ArtPair.FromImg(PixelArt.ThingIcon("night_bell_closed"), Center);
             BootTrack = ArtPair.FromImg(PixelArt.Track(true), Center);
             BeastTrack = ArtPair.FromImg(PixelArt.Track(false), Center);
             Arrow = ArtPair.FromImg(PixelArt.ArrowShot(), Center);
@@ -87,20 +94,87 @@ namespace Huewood.Game
                 var look = new Look
                 {
                     Hair = PixelArt.Hex(a.def.hairColor), Skin = PixelArt.Hex(a.def.skinColor), Cloth = PixelArt.Hex(a.def.clothColor),
-                    Accent = PixelArt.Hex(a.def.accentColor), PointedEars = a.def.pointedEars, WolfEars = a.def.wolfEars,
+                    Accent = PixelArt.Hex(a.def.accentColor), Hat = Hat(a.def.hatColor), PointedHat = a.def.pointedHat, PointedEars = a.def.pointedEars, WolfEars = a.def.wolfEars,
                 };
                 villagers[a.def.id] = a.sprite != null ? Poses(ArtPair.FromSprite(a.sprite)) : Person(look);
                 portraits[a.def.name] = villagers[a.def.id][0, 0];
                 if (a.def.id == "finn") FinnTrap = ArtPair.FromImg(PixelArt.Trapped(look), Foot);
+                if (a.def.id == "hazel") HazelCamp = ArtPair.FromImg(PixelArt.Camp(PixelArt.Person(0, 0, look)), Foot);
+                if (a.def.id == "rosie") portraits["Lữ khách"] = villagers[a.def.id][0, 0];
+                foreach (var c in content.Database.Costumes)
+                {
+                    if (c.villagerId != a.def.id) continue;
+                    var dressed = look;
+                    dressed.Cloth = PixelArt.Hex(c.clothColor);
+                    dressed.Accent = PixelArt.Hex(c.accentColor);
+                    dressed.Hat = Hat(c.hatColor);
+                    villagers[c.id] = Person(dressed);
+                }
             }
         }
+
+        static uint Hat(string color) { return string.IsNullOrEmpty(color) ? 0 : PixelArt.Hex(color); }
+
+        // ---------- Mùa ----------
+
+        public Season Season { get; set; }
+
+        SeasonArt Now { get { return seasons[(int)Season] ?? (seasons[(int)Season] = Draw(Season)); } }
+
+        public ArtPair[] Grass { get { return Now.Grass; } }
+        public ArtPair[] GroundDetails { get { return Now.Details; } }   // hoa, lá rụng hoặc tuyết
+        public ArtPair MotherTree { get { return Now.MotherTree; } }
+
+        SeasonArt Draw(Season season)
+        {
+            var art = new SeasonArt
+            {
+                Grass = Many(4, i => PixelArt.InSeason(PixelArt.Grass(i), season, false), Center),
+                Details = Many(4, i => PixelArt.GroundDetail(i, season), Center),
+                MotherTree = ArtPair.FromImg(PixelArt.InSeason(PixelArt.MotherTree(), season, true), Foot),
+            };
+            foreach (var a in content.Nodes)
+                art.Nodes[a.def.id] = HasSprites(a.variants, 1) ? a.variants.Select(ArtPair.FromSprite).ToArray()
+                    : a.def.tool == ToolKind.Axe ? Many(3, i => PixelArt.InSeason(PixelArt.Tree(i, a.def.requiredLevel > 1), season, true), Foot)
+                    : Many(1, i => PixelArt.Rock(), Foot);
+            return art;
+        }
+
+        // ---------- Lấy hình ----------
 
         public ArtPair Item(string id) { return items[id]; }
         public ArtPair[] Crop(string id) { return crops[id]; }
         public ArtPair Slot(ToolbarSlot slot) { return slot.Tool != null ? tools[slot.Tool.id] : slot.Crop != null ? items[slot.Crop.seedItemId] : items[slot.Item.id]; }
         public ArtPair Tool(string id) { return tools[id]; }
         public ArtPair Building(string id, bool damaged = false) { return buildings[id][damaged ? 1 : 0]; }
-        public ArtPair[,] Villager(string id) { return villagers[id]; }
+
+        // Khung đang dựng, theo bề rộng tính bằng ô
+        public ArtPair Scaffold(int width)
+        {
+            ArtPair art;
+            if (!scaffolds.TryGetValue(width, out art)) scaffolds[width] = art = ArtPair.FromImg(PixelArt.Scaffold(width), Foot);
+            return art;
+        }
+
+        // Nhà và sảnh còn một góc xám. Công trình đã có hình thật thì giữ nguyên hình đó.
+        public ArtPair GrayCorner(string id)
+        {
+            ArtPair art;
+            if (grayCorners.TryGetValue(id, out art)) return art;
+            bool real = content.Buildings.First(b => b.def.id == id).sprite != null;
+            return grayCorners[id] = real ? Building(id) : ArtPair.FromImg(PixelArt.GrayCorner(PixelArt.Building(id, false), id == "hall"), Foot);
+        }
+
+        public Sprite HallInside(bool grayCorner)
+        {
+            int i = grayCorner ? 1 : 0;
+            return hallInside[i] ?? (hallInside[i] = ArtPair.ToSprite(PixelArt.HallInside(grayCorner), Center));
+        }
+
+        public Sprite LongTable { get { return longTable ?? (longTable = ArtPair.ToSprite(PixelArt.LongTable(), Center)); } }
+
+        // costumeId: null = quần áo thường ngày
+        public ArtPair[,] Villager(string id, string costumeId = null) { return villagers[costumeId != null && villagers.ContainsKey(costumeId) ? costumeId : id]; }
         public ArtPair Animal(string id) { return animals[id]; }
 
         // Hình người đang nói. null = lời dẫn, không có hình.
@@ -113,7 +187,7 @@ namespace Huewood.Game
         // variant: số bất kỳ, dùng để chọn một trong các kiểu hình
         public ArtPair Node(string id, int variant)
         {
-            var list = nodes[id];
+            var list = Now.Nodes[id];
             return list[variant % list.Length];
         }
 
@@ -155,22 +229,13 @@ namespace Huewood.Game
         {
             foreach (var c in content.Crops)
             {
-                if (c.def.seedItemId == item.id) return PixelArt.SeedBag(PlaceholderCrop(c.def.id));
-                if (c.def.produceItemId == item.id) return PixelArt.Produce(PlaceholderCrop(c.def.id));
+                if (c.def.seedItemId == item.id) return PixelArt.SeedBag(c.def.id);
+                if (c.def.produceItemId == item.id) return PixelArt.Produce(c.def.id);
             }
             if (content.Buildings.Any(b => b.def.id == item.id)) return PixelArt.Shrink(PixelArt.Building(item.id, false), 16);
             var icon = PixelArt.ThingIcon(item.id);
             if (icon != null) return icon;
             return item.id == "wood" ? PixelArt.WoodIcon() : PixelArt.Rock();
-        }
-
-        // Hình tạm mới có 3 loại cây, nên cây mới sẽ mượn tạm một trong ba hình này
-        static int PlaceholderCrop(string id)
-        {
-            if (id == "spring_onion") return 0;
-            if (id == "carrot") return 1;
-            if (id == "potato") return 2;
-            return id.Sum(ch => ch) % 3;
         }
     }
 }

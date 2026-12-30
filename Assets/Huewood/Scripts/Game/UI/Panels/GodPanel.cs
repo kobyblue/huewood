@@ -12,6 +12,7 @@ namespace Huewood.Game
 
         GuiKit gui;
         Rect panel, cell;
+        static bool second;   // đang xem trang chương 2
 
         public static bool Available { get { return Debug.isDebugBuild; } }
 
@@ -48,7 +49,9 @@ namespace Huewood.Game
             GUI.Label(new Rect(panel.x + 16f, panel.y + 8f, 340f, 24f), "God: ngày " + s.Clock.Day + ", " + (minutes / 60).ToString("00") + ":" + (minutes % 60).ToString("00")
                 + ", " + s.Inventory.Money.ToString("N0") + " xu, sức " + s.Energy.Current, gui.Bold);
             if (gui.Button(new Rect(panel.x + PanelWidth - 106f, panel.y + 8f, 90f, 26f), "Đóng (F1)")) { Cancel(game); return; }
+            if (gui.Button(new Rect(panel.x + PanelWidth - 180f, panel.yMax - 32f, 164f, 26f), second ? "Trang 1: chung" : "Trang 2: chương 2")) { second = !second; return; }
             cell.y = panel.y + 8f;
+            if (second) { DrawVillage(game, s); return; }
 
             Row("Giờ", 6);
             foreach (int hour in new[] { 6, 12, 18, 22 }) if (Button(hour + "h")) s.Clock.SetHour(hour);
@@ -102,8 +105,46 @@ namespace Huewood.Game
             if (quest == null) GUI.Label(new Rect(cell.x + 4f, cell.y + 5f, cell.width, 20f), "Không có việc nào. Đóng bảng để xem cảnh tiếp theo, hoặc sang ngày.", gui.Small);
             else if (Button("Làm xong: " + quest.name)) s.God.Finish(quest);
 
-            GUI.Label(new Rect(panel.x + 16f, panel.yMax - 28f, PanelWidth - 32f, 20f),
+            GUI.Label(new Rect(panel.x + 16f, panel.yMax - 28f, 260f, 20f),
                 "Đang chạy " + Mathf.RoundToInt(1f / Mathf.Max(0.001f, Time.smoothDeltaTime)) + " fps, khóa ở " + GameSettings.MaxFps, gui.Small);
+        }
+
+        void DrawVillage(GameController game, GameSession s)
+        {
+            Row("Đi tới", 1);
+            if (Button(s.Story.Has(StoryFlags.ChapterTwoStart) ? "Đang ở chương 2" : "Tới Chương 2 (xong hết chương 1)") && game.HasStarted) s.God.SkipChapterOne();
+
+            Row("Mùa", Seasons.Count);
+            for (int i = 0; i < Seasons.Count; i++) if (Button(Seasons.Name((Season)i), s.Clock.Season == (Season)i) && s.Clock.Season != (Season)i) s.God.JumpTo((Season)i);
+
+            Row("Giờ", 2);
+            if (Button("18h45, sắp tối")) s.Clock.SetHour(18.75f);
+            if (Button("19h, sảnh mở")) s.Clock.SetHour(19f);
+
+            Row("Dân làng", 2);
+            if (Button("Ai cũng lên 1 cấp")) s.God.LevelUp();
+            if (Button("Tủ +20 phần ăn")) s.God.FeedVillage();
+
+            Row("Thêm đồ", 3);
+            if (Button("5 món ăn")) s.God.Give(ItemCategory.Food, 5);
+            if (Button("3 quà")) s.God.Give(ItemCategory.Gift, 3);
+            if (Button("Mọc đồ nhặt")) s.God.GrowForage();
+
+            Row("Vé may mắn", 3);
+            if (Button("+1 vé")) s.God.AddTickets(1);
+            if (Button("+20 vé")) s.God.AddTickets(20);
+            if (Button("+10 mảnh")) s.God.AddShards(10);
+
+            Row("Mèo", 1);
+            if (Button("Đơn hằng tuần mới")) s.God.NewOrders();
+
+            Row("Nhiệm vụ", 1);
+            var quest = s.Quests.Active.OrderBy(q => q.side).ThenBy(q => q.order).FirstOrDefault();
+            if (quest == null) GUI.Label(new Rect(cell.x + 4f, cell.y + 5f, cell.width, 20f), "Không có việc nào. Đóng bảng để xem cảnh, hoặc sang ngày.", gui.Small);
+            else if (Button("Làm xong: " + quest.name)) s.God.Finish(quest);
+
+            Row("Sang ngày", 3);
+            foreach (int days in new[] { 1, 3, 7 }) if (Button("+" + days + " ngày")) s.God.SkipDays(days);
         }
     }
 }

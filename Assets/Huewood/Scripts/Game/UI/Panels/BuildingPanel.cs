@@ -17,7 +17,7 @@ namespace Huewood.Game
             var s = game.Session;
             var def = s.Buildings.Def(building);
             var r = gui.Window(420f, 216f, s.Db.Item(def.id).name);
-            gui.Portrait(new Rect(r.x + 24f, r.y + 58f, 84f, 84f), building.nightsLeft > 0 ? art.Scaffold : art.Building(def.id, s.Buildings.IsDamaged(building)));
+            gui.Portrait(new Rect(r.x + 24f, r.y + 58f, 84f, 84f), building.nightsLeft > 0 ? art.Scaffold(def.width) : art.Building(def.id, s.Buildings.IsDamaged(building)));
             if (def.durability > 0)
             {
                 gui.Bar(new Rect(r.x + 126f, r.y + 62f, 270f, 18f), building.hp / (float)def.durability, GuiKit.Green, "Độ bền " + building.hp + "/" + def.durability);
@@ -34,8 +34,18 @@ namespace Huewood.Game
                 GUI.Label(new Rect(r.x + 126f, r.y + 62f, 270f, 70f),
                     building.nightsLeft > 0 ? "Đang dựng. Ngủ một đêm là xong." : owner != null ? "Nhà của " + owner.name + "." : "Nhà trống, đang đợi người dọn vào.", gui.Text);
             }
+            else GUI.Label(new Rect(r.x + 126f, r.y + 58f, 270f, 96f), About(def, s), gui.Text);
             DrawMoveButtons(new Rect(r.x + 24f, r.y + 160f, 260f, 36f), building, game, gui);
             if (gui.Button(new Rect(r.x + 296f, r.y + 160f, 100f, 36f), "Đóng")) game.Ui.Close();
+        }
+
+        string About(BuildingDef def, GameSession s)
+        {
+            if (building.nightsLeft > 0) return "Đang dựng. Còn " + building.nightsLeft + " đêm nữa là xong.";
+            if (def.kind == BuildingKind.Foundation)
+                return s.Story.Has("met_oliver") ? "Móng đã sẵn sàng. Làm sảnh chung ở bàn chế tạo, rồi cầm nó đứng cạnh đây để dựng." : "Móng đã sẵn sàng.";
+            if (def.kind == BuildingKind.Hall) return "Từ " + s.Db.Balance.eveningHour + " giờ, mọi người tụ về đây. Lúc này sảnh còn vắng.";
+            return s.Db.Item(def.id).description;
         }
 
         // Hai nút dời và cất, dùng chung với bảng chế tạo và bảng rương

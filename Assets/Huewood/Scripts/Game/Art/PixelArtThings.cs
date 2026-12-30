@@ -33,6 +33,10 @@ namespace Huewood.Game
         public static Img Building(string id, bool damaged)
         {
             if (id == "small_house") return House();
+            if (id == "hall_base") return HallBase();
+            if (id == "hall") return Hall();
+            var decor = Decor(id);
+            if (decor != null) return WithOutline(decor);
             var im = new Img(16, 20);
             if (id == "bench")
             {
@@ -100,9 +104,17 @@ namespace Huewood.Game
             return WithOutline(im);
         }
 
-        // Khung nhà đang dựng
-        public static Img Scaffold()
+        // Khung đang dựng, to theo công trình
+        public static Img Scaffold(int width)
         {
+            if (width == 1) return Shrink(Scaffold(3), 16);
+            if (width > 3)
+            {
+                var wide = new Img(width * 16, 40);
+                var part = Scaffold(3);
+                for (int x = 0; x < wide.W; x += 32) Paste(wide, part, Math.Min(x, wide.W - part.W), 0);
+                return wide;
+            }
             var im = new Img(48, 40);
             foreach (int x in new[] { 3, 17, 29, 42 }) Rect(im, x, 10, 3, 28, Wood);
             foreach (int y in new[] { 12, 24, 35 }) { Rect(im, 3, y, 42, 2, WoodLight); Rect(im, 3, y + 2, 42, 1, WoodDark); }
@@ -144,7 +156,7 @@ namespace Huewood.Game
                     "................", "......TTTT......", ".....T....T.....", ".....T....T.....", "....tttttttt....", "...tttttttttt...",
                     "...tTTTTTTTTt...", "...tttttttttt...", "..ttttyyyytttt..", "..ttttyTTytttt..", "..ttttyyyytttt..", "..tttttttttttt..",
                     "...tttttttttt...", "....TTTTTTTT....", "................", "................"));
-                default: return null;
+                default: return VillageIcon(id);
             }
         }
 

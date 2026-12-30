@@ -31,7 +31,10 @@ namespace Huewood.Game
         readonly Dictionary<string, DualSprite> villagers = new Dictionary<string, DualSprite>();
         readonly Dictionary<string, bool> lookingLeft = new Dictionary<string, bool>();
         readonly Dictionary<object, DualSprite> moving = new Dictionary<object, DualSprite>();   // thú và mũi tên
+        readonly List<DualSprite> grass = new List<DualSprite>(), details = new List<DualSprite>();
+        readonly List<int> grassKind = new List<int>(), detailKind = new List<int>();
         float shownRadius;
+        bool evening;           // hoa chuông đêm đang nở
 
         // Màu trên màn hình đã lan tới đúng mức trong luật chơi chưa
         public bool ColorSettled { get { return Mathf.Abs(session.Color.Radius - shownRadius) <= 0.01f; } }
@@ -41,6 +44,8 @@ namespace Huewood.Game
             this.session = session;
             this.art = art;
             region = session.World.Region;
+            art.Season = session.Clock.Season;
+            evening = session.Clock.IsEvening;
             root = new GameObject("World").transform;
             shownRadius = session.Color.Radius;
             tiles = new TileView[region.width * region.height];
@@ -49,8 +54,13 @@ namespace Huewood.Game
             for (int x = 0; x < region.width; x++)
             {
                 int h = Hash(x, y);
-                AddGround("Grass", x, y, GroundOrder).SetArt(art.Grass[h % 7 == 0 ? 3 : h % 3]);
-                if (h % 11 == 0) AddGround("Flower", x, y, FlowerOrder).SetColorOnly(art.Flowers[(h / 11) % 4]);
+                grass.Add(AddGround("Grass", x, y, GroundOrder));
+                grassKind.Add(h % 7 == 0 ? 3 : h % 3);
+                if (h % 11 == 0)
+                {
+                    details.Add(AddGround("Detail", x, y, FlowerOrder));
+                    detailKind.Add(h / 11 % 4);
+                }
                 tiles[Index(x, y)] = new TileView();
                 RefreshTile(x, y);
             }
@@ -58,7 +68,7 @@ namespace Huewood.Game
             float tx = region.treeX + 0.5f, ty = region.treeY;
             MakeShadow(art.BigShadow, root, tx, ty + 0.25f);
             motherTree = new DualSprite("MotherTree", root, tx, ty - 0.25f, OrderAt(ty));
-            motherTree.SetArt(art.MotherTree);
+            RefreshGround();
 
             float catX = region.catX + 0.5f, catY = region.catY + 0.15f;
             MakeShadow(art.Shadow, root, catX, catY + 0.05f);
@@ -83,7 +93,24 @@ namespace Huewood.Game
             session.Events.Subscribe<BuildingsChanged>(_ => RefreshPlaced());
             session.Events.Subscribe<PropsChanged>(_ => RefreshPlaced());
             session.Events.Subscribe<TileChanged>(e => { RefreshTile(e.X, e.Y); Shake(e.X, e.Y); });
-            session.Events.Subscribe<DayStarted>(_ => RefreshAll());
+            session.Events.Subscribe<VillageChanged>(_ => RefreshPlaced());
+            session.Events.Subscribe<FlagSet>(e => { if (e.Flag.EndsWith("_healed")) RefreshPlaced(); });
+            session.Events.Subscribe<DayStarted>(_ =>
+            {
+                if (art.Season != session.Clock.Season)
+                {
+                    art.Season = session.Clock.Season;
+                    RefreshGround();
+                }
+                RefreshAll();
+            });
+        }
+
+        void RefreshGround()
+        {
+            for (int i = 0; i < grass.Count; i++) grass[i].SetArt(art.Grass[grassKind[i]]);
+            for (int i = 0; i < details.Count; i++) details[i].SetColorOnly(art.GroundDetails[detailKind[i]]);
+            motherTree.SetArt(art.MotherTree);
         }
 
         public void Destroy() { Object.Destroy(root.gameObject); }
@@ -208,11 +235,33 @@ namespace Huewood.Game
             foreach (var b in session.World.Buildings)
             {
                 var def = session.Buildings.Def(b);
-                AddPlaced(b.nightsLeft > 0 ? art.Scaffold : art.Building(b.id, session.Buildings.IsDamaged(b)), b.x + def.width / 2f, b.y, OrderAt(b.y + 0.1f));
+                AddPlaced(b.nightsLeft > 0 ? art.Scaffold(def.width) : HasGrayCorner(b, def) ? art.GrayCorner(b.id) : art.Building(b.id, session.Buildings.IsDamaged(b)), b.x + def.width / 2f, b.y, def.kind == BuildingKind.Foundation ? ShadowOrder - 20 : OrderAt(b.y + 0.1f));
             }
             foreach (var prop in session.World.Props)
-                if (prop.kind == PropKinds.FinnTrap) AddPlaced(art.FinnTrap, prop.x + 0.5f, prop.y, OrderAt(prop.y));
-                else AddPlaced(prop.kind == PropKinds.BootTrack ? art.BootTrack : art.BeastTrack, prop.x + 0.5f, prop.y + 0.5f, ShadowOrder - 10);
+                if (prop.kind == PropKinds.BootTrack || prop.kind == PropKinds.BeastTrack)
+                    AddPlaced(prop.kind == PropKinds.BootTrack ? art.BootTrack : art.BeastTrack, prop.x + 0.5f, prop.y + 0.5f, ShadowOrder - 10);
+                else AddPlaced(PropArt(prop.kind), prop.x + 0.5f, prop.y + (PropKinds.IsForage(prop.kind) ? 0.5f : 0f), OrderAt(prop.y));
+        }
+
+        ArtPair PropArt(string kind)
+        {
+            switch (kind)
+            {
+                case PropKinds.FinnTrap: return art.FinnTrap;
+                case PropKinds.Traveler: return art.Villager("rosie")[0, 0];
+                case PropKinds.HazelCamp: return art.HazelCamp;
+                case PropKinds.NightBell: return evening ? art.Item(kind) : art.ClosedBell;
+                default: return art.Item(kind);
+            }
+        }
+
+        // Từ chương 2, nhà của người chưa kể xong chuyện riêng còn một góc xám, và sảnh cũng vậy
+        bool HasGrayCorner(BuildingState b, BuildingDef def)
+        {
+            if (def.kind == BuildingKind.Hall) return !session.Villagers.AllHealed;
+            if (def.kind != BuildingKind.House || !session.Story.Has(StoryFlags.ChapterTwoStart)) return false;
+            var owner = session.Villagers.Owner(b);
+            return owner != null && !session.Villagers.IsHealed(owner.id);
         }
 
         void AddPlaced(ArtPair sprite, float x, float y, int order)
@@ -239,7 +288,7 @@ namespace Huewood.Game
                 bool side = Mathf.Abs(w.DirX) >= Mathf.Abs(w.DirY);
                 if (w.Walking && side) lookingLeft[def.id] = w.DirX < 0f;
                 int dir = !w.Walking ? 0 : side ? 2 : w.DirY > 0f ? 1 : 0;
-                sprite.SetArt(art.Villager(def.id)[dir, w.Walking ? 1 + (int)(Time.time * 6f) % 2 : 0]);
+                sprite.SetArt(art.Villager(def.id, session.Villagers.Wearing(def.id))[dir, w.Walking ? 1 + (int)(Time.time * 6f) % 2 : 0]);
                 sprite.FlipX = dir == 2 && lookingLeft[def.id];
                 sprite.SetPosition(w.X, w.Y - 0.15f);
                 sprite.Order = OrderAt(w.Y - 0.15f);
@@ -301,6 +350,11 @@ namespace Huewood.Game
 
             UpdateVillagers();
             UpdateAnimals();
+            if (evening != session.Clock.IsEvening)
+            {
+                evening = !evening;
+                RefreshPlaced();
+            }
 
             // Mèo luôn có màu
             cat.SetArt(art.Cat[Time.time % 3.4f > 3.2f ? 1 : 0]);

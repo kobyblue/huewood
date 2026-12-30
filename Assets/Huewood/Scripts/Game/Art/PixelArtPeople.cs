@@ -6,7 +6,8 @@ namespace Huewood.Game
     public struct Look
     {
         public uint Hair, Skin, Cloth, Accent;
-        public bool PointedEars, WolfEars, Faceless;
+        public uint Hat;            // 0 = không đội mũ
+        public bool PointedEars, WolfEars, Faceless, PointedHat;
     }
 
     // Hình tạm của người và thú
@@ -34,7 +35,30 @@ namespace Huewood.Game
                     im[x, 1] = im[x + 1, 1] = look.Hair;
                     im[x + (x == 4 ? 0 : 1), 0] = look.Hair;
                 }
-            return WithOutline(im);
+            return WithOutline(look.Hat == 0 ? im : WithHat(im, look.Hat, look.PointedHat));
+        }
+
+        const int HatRoom = 5;   // số hàng thêm phía trên đầu
+
+        static Img WithHat(Img person, uint color, bool pointed)
+        {
+            var im = new Img(person.W, person.H + HatRoom);
+            Paste(im, person, 0, HatRoom);
+            uint dark = Shade(color, 0.72);
+            if (pointed)
+            {
+                for (int i = 0; i < 6; i++) Rect(im, 8 - i / 2 - 1, 2 + i, 2 + i / 2 * 2, 1, color);
+                im[9, 1] = im[10, 1] = im[10, 2] = color;
+                Rect(im, 4, 7, 8, 1, dark);
+                Rect(im, 1, 8, 14, 1, color);
+            }
+            else
+            {
+                Rect(im, 5, 3, 6, 1, color); Rect(im, 4, 4, 8, 3, color);
+                Rect(im, 4, 7, 8, 1, dark);
+                im[6, 4] = im[9, 5] = dark;
+            }
+            return im;
         }
 
         static uint Dress(uint c, Look look)

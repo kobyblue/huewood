@@ -67,6 +67,11 @@ namespace Huewood.Core
         // Finn sốt trong nhiệm vụ C2-5
         public bool IsSick(string id) { return id == "finn" && story.Has(StoryFlags.FinnSick) && !story.Has(StoryFlags.FinnCured); }
 
+        // Đã nghe xong chuyện riêng của người này
+        public bool IsHealed(string id) { return story.Has(id + "_healed"); }
+
+        public bool AllHealed { get { return db.Villagers.All(v => IsHealed(v.id)); } }
+
         // Số ngày đã ở trong nhà, -1 = chưa có nhà
         public int DaysAtHome(string id) { return HasHome(id) ? state.clock.day - Find(id).homeDay : -1; }
 
@@ -191,6 +196,17 @@ namespace Huewood.Core
         }
 
         public int Level(string id) { var v = Find(id); return v == null ? 1 : LevelFor(v.job + v.affinity); }
+
+        public int Points(string id) { var v = Find(id); return v == null ? 0 : v.job + v.affinity; }
+
+        // Đã đi được bao nhiêu phần đường tới cấp sau, từ 0 đến 1
+        public static float LevelProgress(int points)
+        {
+            int level = LevelFor(points);
+            if (level == MaxLevel) return 1f;
+            int from = level == 1 ? 0 : LevelPoints[level - 2];
+            return (points - from) / (float)(LevelPoints[level - 1] - from);
+        }
 
         // Điểm còn thiếu để lên cấp sau, 0 = cấp cao nhất
         public int PointsToNext(string id)

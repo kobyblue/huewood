@@ -36,7 +36,7 @@ namespace Huewood.Game
             if (gui.Button(new Rect(r.x + 192f, r.y + 322f, 74f, 26f), "Tên")) s.Inventory.Sort(BagSort.Name);
             if (gui.Button(new Rect(r.x + 272f, r.y + 322f, 74f, 26f), "Số lượng")) s.Inventory.Sort(BagSort.Count);
 
-            DrawDetails(new Rect(r.x + 384f, r.y + 56f, 232f, 292f), s, gui, art);
+            DrawDetails(new Rect(r.x + 384f, r.y + 56f, 232f, 296f), s, gui, art);
             if (gui.Button(new Rect(r.x + 240f, r.y + 368f, 160f, 36f), "Đóng")) game.Ui.Close();
         }
 
@@ -66,9 +66,10 @@ namespace Huewood.Game
             var item = s.Db.Item(selected);
             gui.Icon(new Rect(r.x + 14f, r.y + 14f, 64f, 64f), art.Item(selected));
             GUI.Label(new Rect(r.x + 14f, r.y + 86f, r.width - 28f, 22f), item.name, gui.Bold);
-            GUI.Label(new Rect(r.x + 14f, r.y + 112f, r.width - 28f, 80f), item.description, gui.Text);
-            GUI.Label(new Rect(r.x + 14f, r.y + 202f, r.width - 28f, 20f), "Đang có: " + s.Inventory.Count(selected), gui.Small);
-            if (item.sellPrice > 0) GUI.Label(new Rect(r.x + 14f, r.y + 222f, r.width - 28f, 20f), "Mèo mua: " + s.Shop.NextSellPrice(item) + " xu", gui.Small);
+            GUI.Label(new Rect(r.x + 14f, r.y + 110f, r.width - 28f, 94f), item.description, gui.Text);
+            GUI.Label(new Rect(r.x + 14f, r.y + 206f, r.width - 28f, 20f), "Đang có: " + s.Inventory.Count(selected), gui.Small);
+            if (item.sellPrice > 0) GUI.Label(new Rect(r.x + 14f, r.y + 224f, r.width - 28f, 20f), "Mèo mua: " + s.Shop.NextSellPrice(item) + " xu", gui.Small);
+            if (item.energy > 0 && gui.Button(new Rect(r.x + 14f, r.y + 252f, r.width - 28f, 32f), "Ăn (+" + s.Meals.EnergyOf(item) + " năng lượng)")) s.Meals.Eat(item);
         }
     }
 }

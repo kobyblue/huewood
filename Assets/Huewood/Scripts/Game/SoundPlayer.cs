@@ -31,6 +31,13 @@ namespace Huewood.Game
                 { Sound.Stamp, Make(0.12f, 140f, 70f, 0.45f) },
                 { Sound.Arrow, Make(0.14f, 1200f, 500f, 0.5f) },
                 { Sound.Quest, Make(0.45f, 660f, 1320f, 0f) },
+                { Sound.Eat, Make(0.18f, 300f, 420f, 0.35f) },
+                { Sound.Cook, Make(0.40f, 700f, 900f, 0.75f) },
+                { Sound.Pick, Make(0.10f, 560f, 760f, 0.15f) },
+                { Sound.Gift, Make(0.32f, 700f, 1180f, 0f) },
+                { Sound.Ticket, Make(0.30f, 440f, 880f, 0.1f) },
+                { Sound.Epic, Make(0.80f, 520f, 1560f, 0f) },
+                { Sound.Stone, Make(0.06f, 1100f, 700f, 0.2f) },
             };
         }
 

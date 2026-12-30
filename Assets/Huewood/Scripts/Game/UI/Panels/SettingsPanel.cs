@@ -4,6 +4,8 @@ namespace Huewood.Game
 {
     public class SettingsPanel : GamePanel
     {
+        const float RowHeight = 42f;
+
         readonly GamePanel back;
 
         public SettingsPanel(GamePanel back) { this.back = back; }
@@ -15,24 +17,47 @@ namespace Huewood.Game
         {
             if (HidesHud) TitlePanel.Background(gui);
             bool playing = game.HasStarted;
-            var r = gui.Window(420f, playing ? 270f : 224f, "Cài đặt");
+            var r = gui.Window(440f, playing ? 372f : 330f, "Cài đặt");
+            float y = r.y + 58f;
 
-            GUI.Label(new Rect(r.x + 24f, r.y + 66f, 120f, 24f), "Âm lượng", gui.Text);
-            if (gui.Button(new Rect(r.x + 176f, r.y + 62f, 34f, 30f), "-")) GameSettings.Volume -= 0.1f;
-            gui.Bar(new Rect(r.x + 216f, r.y + 66f, 138f, 22f), GameSettings.Volume, GuiKit.Green, Mathf.RoundToInt(GameSettings.Volume * 100f) + "%");
-            if (gui.Button(new Rect(r.x + 360f, r.y + 62f, 34f, 30f), "+")) GameSettings.Volume += 0.1f;
+            int step = Slider(r, y, "Âm lượng", GameSettings.Volume, gui);
+            if (step != 0) GameSettings.Volume += step * 0.1f;
+            step = Slider(r, y += RowHeight, "Nhạc nền", GameSettings.Music, gui);
+            if (step != 0) GameSettings.Music += step * 0.1f;
 
-            GUI.Label(new Rect(r.x + 24f, r.y + 112f, 140f, 24f), "Toàn màn hình", gui.Text);
-            if (gui.Button(new Rect(r.x + 176f, r.y + 108f, 218f, 30f), Screen.fullScreen ? "Đang bật" : "Đang tắt")) Screen.fullScreen = !Screen.fullScreen;
+            step = Arrows(r, y += RowHeight, "Độ phân giải", gui);
+            GUI.Label(new Rect(r.x + 216f, y + 4f, 158f, 22f), GameSettings.ScreenSize, gui.Center);
+            if (step != 0) GameSettings.NextResolution(step);
 
+            if (Choice(r, y += RowHeight, "Toàn màn hình", Screen.fullScreen ? "Đang bật" : "Đang tắt", gui)) Screen.fullScreen = !Screen.fullScreen;
+            if (Choice(r, y += RowHeight, "Phím điều khiển", "Xem và đổi", gui)) game.Ui.Open(new KeysPanel(this));
             if (playing)
             {
                 var now = game.Session.Difficulty.Current;
-                GUI.Label(new Rect(r.x + 24f, r.y + 158f, 140f, 24f), "Độ khó", gui.Text);
-                if (gui.Button(new Rect(r.x + 176f, r.y + 154f, 218f, 30f), now.name))
+                if (Choice(r, y += RowHeight, "Độ khó", now.name, gui))
                     game.Ui.Open(new DifficultyPanel(this, now.id, id => { game.Session.SetDifficulty(id); game.Ui.Open(this); }));
             }
-            if (gui.Button(new Rect(r.x + 130f, r.y + r.height - 54f, 160f, 36f), "Xong")) Cancel(game);
+            if (gui.Button(new Rect(r.x + 140f, r.yMax - 52f, 160f, 36f), "Xong")) Cancel(game);
+        }
+
+        // Hai nút hai bên. Trả về -1, 0 hoặc 1.
+        static int Arrows(Rect r, float y, string label, GuiKit gui, string less = "<", string more = ">")
+        {
+            GUI.Label(new Rect(r.x + 24f, y + 4f, 146f, 24f), label, gui.Text);
+            if (gui.Button(new Rect(r.x + 176f, y, 34f, 30f), less)) return -1;
+            return gui.Button(new Rect(r.x + 380f, y, 34f, 30f), more) ? 1 : 0;
+        }
+
+        static int Slider(Rect r, float y, string label, float value, GuiKit gui)
+        {
+            gui.Bar(new Rect(r.x + 216f, y + 4f, 158f, 22f), value, GuiKit.Green, Mathf.RoundToInt(value * 100f) + "%");
+            return Arrows(r, y, label, gui, "-", "+");
+        }
+
+        static bool Choice(Rect r, float y, string label, string value, GuiKit gui)
+        {
+            GUI.Label(new Rect(r.x + 24f, y + 4f, 146f, 24f), label, gui.Text);
+            return gui.Button(new Rect(r.x + 176f, y, 238f, 30f), value);
         }
     }
 }

@@ -43,7 +43,7 @@ namespace Huewood.Game
             GUI.Label(new Rect(left, r.y + (named ? 36f : 22f), r.x + w - left - 22f, 62f), run.Text, gui.Text);
 
             if (run.Choices.Count > 0) { if (DrawChoices(run, gui, r, left)) changed(); return; }
-            GUI.Label(new Rect(r.x + w - 130f, r.y + BoxHeight - 27f, 112f, 18f), "[E] Tiếp", gui.Count);
+            GUI.Label(new Rect(r.x + w - 170f, r.y + BoxHeight - 27f, 152f, 18f), "[" + KeyMap.Name(GameKey.Interact) + "] Tiếp", gui.Count);
             if (!GUI.Button(new Rect(0f, 0f, GuiKit.Width, GuiKit.Height), GUIContent.none, GUIStyle.none)) return;
             run.Next();
             changed();

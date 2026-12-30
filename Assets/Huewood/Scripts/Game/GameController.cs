@@ -10,7 +10,7 @@ namespace Huewood.Game
     public class GameController : MonoBehaviour
     {
         const float RepeatDelay = 0.24f, BowDelay = 0.55f, SceneGap = 0.5f;
-        const string HelpSeen = "help_seen";
+        const string HelpSeen = "help_seen", LastSlot = "last_slot";
 
         public GameSession Session { get; private set; }
         public GameUi Ui { get; private set; }
@@ -20,6 +20,7 @@ namespace Huewood.Game
         ArtLibrary art;
         SaveService saves;
         SoundPlayer sounds;
+        Music music;
         PlayerInput input;
         CameraRig cameraRig;
         WorldView world;
@@ -46,8 +47,10 @@ namespace Huewood.Game
         {
             db = content.Database;
             art = new ArtLibrary(content);
-            saves = new SaveService(Application.persistentDataPath);
+            KeyMap.Load();
+            saves = new SaveService(Application.persistentDataPath, PlayerPrefs.GetInt(LastSlot, 0));
             sounds = new SoundPlayer(gameObject);
+            music = new Music(gameObject);
             input = new PlayerInput();
             cameraRig = new CameraRig(art.White);
             interactions = new Interactions(this);
@@ -111,6 +114,7 @@ namespace Huewood.Game
             else if (input.Bag) Open(new BagPanel());
             else if (input.Craft) Open(new CraftPanel());
             else if (input.Quests) Open(new QuestPanel());
+            else if (input.Village && Session.Work.IsOpen) Open(new VillagePanel());
             else if (input.God && GodPanel.Available) Open(new GodPanel());
             else walking = Play(dt);
 
@@ -119,6 +123,7 @@ namespace Huewood.Game
             world.Update(dt, facing, walking);
             cameraRig.Follow(Session, false);
             cameraRig.UpdateDaylight(Session.Clock.Hour);
+            music.Update(Session.Clock.Season, dt);
             if (!Ui.IsOpen || !Ui.Current.HoldsMessages) Ui.Hud.Tick(dt);
         }
 
@@ -217,11 +222,17 @@ namespace Huewood.Game
             var building = Session.World.BuildingAt(targetX, targetY);
             if (tile != null && tile.node == Landmarks.Cat) interactions.TalkToCat();
             else if (tile != null && tile.node == Landmarks.MotherTree) Open(new SleepPanel());
+            else if (building != null && HeldBuilding != null && HeldBuilding.replaces == building.id)
+            {
+                Session.Use(Held, targetX, targetY);   // dựng sảnh lên trên móng
+                needRelease = true;
+            }
             else if (building != null)
             {
                 // Đang giữ chuột để đặt cả dãy hàng rào thì đi qua ô đã đặt, không mở bảng
                 if (HeldBuilding == null) interactions.Find(targetX, targetY).Do();
             }
+            else if (interactions.PickAt(targetX, targetY)) nextUse = Time.time + RepeatDelay;
             else if (Session.Use(Held, targetX, targetY)) nextUse = Time.time + RepeatDelay;
         }
 
@@ -270,6 +281,7 @@ namespace Huewood.Game
         public void AskForSkill(VillagerDef who)
         {
             StopChoosing();
+            if (who.active == ActiveSkill.Transmute) { Ui.Open(new TransmutePanel(who)); return; }
             if (who.active == ActiveSkill.GrowCrops) asking = who;
             else Session.Villagers.UseSkill(who.id, targetX, targetY);
             Ui.Close();
@@ -332,10 +344,12 @@ namespace Huewood.Game
                 if (asking != null) return "Chọn khoảng ruộng cần giúp. Esc để thôi.";
                 var option = interactions.Find(targetX, targetY);
                 if (option != null) return option.Text;
-                if (Held.Universal) return (Session.Universal.Form == null ? "Tự động: " : "") + UniversalNow.name + " (Q để đổi)";
+                if (Held.Universal) return (Session.Universal.Form == null ? "Tự động: " : "") + UniversalNow.name + " (" + KeyMap.Name(GameKey.Form) + " để đổi)";
                 return Held.Tool != null ? Held.Tool.name : Held.Crop != null ? db.Item(Held.Crop.seedItemId).name : Held.Item.name;
             }
         }
+
+        public void TalkTo(VillagerDef who, bool insideHall) { interactions.TalkTo(who, insideHall); }
 
         public IEnumerable<Vector2> StorySpots() { return interactions.StorySpots(); }
 
@@ -368,8 +382,29 @@ namespace Huewood.Game
             Session.Clock.Sleep();
         }
 
-        public void StartNewGame(string difficulty)
+        // ---------- Ô lưu ----------
+
+        public int SaveSlot { get { return saves.Slot; } }
+
+        // Bản lưu trong một ô, null = trống. Ô đang chơi thì lấy luôn lượt chơi hiện tại.
+        public GameState PeekSlot(int slot) { return slot == saves.Slot && HasStarted ? Session.State : saves.Read(slot, db); }
+
+        public void LoadSlot(int slot)
         {
+            if (slot != saves.Slot)
+            {
+                Save();
+                saves.Slot = slot;
+                Begin(saves.Load(db) ?? NewState(GameDatabase.DefaultDifficulty));
+                PlayerPrefs.SetInt(LastSlot, slot);
+            }
+            Ui.Close();
+        }
+
+        public void StartNewGame(string difficulty, int slot)
+        {
+            Save();
+            saves.Slot = slot;
             Begin(NewState(difficulty));
             Ui.Open(new ProloguePanel(Session));
         }
@@ -385,6 +420,11 @@ namespace Huewood.Game
         }
 
         // Chưa qua đoạn mở đầu thì không lưu, để bản lưu cũ còn nguyên tới lúc lượt chơi mới thật sự bắt đầu
-        public void Save() { if (Session != null && HasStarted) saves.Save(Session.State); }
+        public void Save()
+        {
+            if (Session == null || !HasStarted) return;
+            saves.Save(Session.State);
+            PlayerPrefs.SetInt(LastSlot, saves.Slot);
+        }
     }
 }
