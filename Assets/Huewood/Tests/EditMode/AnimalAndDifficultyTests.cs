@@ -170,6 +170,7 @@ namespace Huewood.Tests
             Assert.AreEqual(0, s.Toolbar.Count(t => t.Tool != null));
             game.Target.node = "tree";
             for (int i = 0; i < 3; i++) Assert.IsTrue(game.Use("universal"));
+            s.Universal.Tick(1f);   // ngừng tay một lát rồi mới cuốc
             Assert.IsTrue(game.Use("universal"), "cuốc");
             Assert.IsTrue(game.Use("universal"), "tưới");
             Assert.IsTrue(game.Target.watered);

@@ -18,10 +18,19 @@ namespace Huewood.Core
         public float Minutes { get { return state.minutes; } }
         public float Hour { get { return state.minutes / 60f; } }
 
+        // Chỉ để thử game: 0 = đứng yên, 1 = bình thường. Không lưu.
+        public float Speed = 1f;
+
+        // Chỉ đổi giờ trong ngày, không sang ngày mới
+        public void SetHour(float hour)
+        {
+            state.minutes = System.Math.Max(balance.dayStartHour * 60f, System.Math.Min(balance.dayEndHour * 60f - 10f, hour * 60f));
+        }
+
         public void Tick(float realSeconds)
         {
             float gameMinutes = (balance.dayEndHour - balance.dayStartHour) * 60f;
-            state.minutes += realSeconds * gameMinutes / (balance.realMinutesPerDay * 60f);
+            state.minutes += realSeconds * Speed * gameMinutes / (balance.realMinutesPerDay * 60f);
             if (state.minutes >= balance.dayEndHour * 60f) StartNextDay("Bạn ngủ quên lúc nửa đêm. Không sao, sáng mai làm tiếp.");
         }
 

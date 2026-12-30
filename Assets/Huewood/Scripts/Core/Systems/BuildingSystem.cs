@@ -55,15 +55,28 @@ namespace Huewood.Core
             string problem = WhyNot(def, x, y, null);
             if (problem != null) return events.Fail(problem);
             if (!inventory.TryRemove(def.id, 1)) return false;
+            Add(def, x, y, def.nights);
+            return true;
+        }
+
+        // Chỉ để thử game: dựng xong ngay, không cần món đó trong túi
+        internal bool PlaceFinished(BuildingDef def, int x, int y)
+        {
+            if (WhyNot(def, x, y, null) != null) return false;
+            Add(def, x, y, 0);
+            return true;
+        }
+
+        void Add(BuildingDef def, int x, int y, int nights)
+        {
             Clear(def, x, y);
             world.RegionState.buildings.Add(new BuildingState
             {
-                uid = ++world.RegionState.lastBuildingId, id = def.id, x = x, y = y, hp = def.durability, nightsLeft = def.nights,
+                uid = ++world.RegionState.lastBuildingId, id = def.id, x = x, y = y, hp = def.durability, nightsLeft = nights,
             });
             Changed();
-            if (def.nights > 0) events.Say("Đã dựng khung. Ngủ một đêm là xong.");
+            if (nights > 0) events.Say("Đã dựng khung. Ngủ một đêm là xong.");
             else story.Set("built_" + def.id);
-            return true;
         }
 
         public bool Move(BuildingState b, int x, int y)

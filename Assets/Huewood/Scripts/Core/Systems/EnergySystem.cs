@@ -28,6 +28,11 @@ namespace Huewood.Core
             events.Subscribe<DayStarted>(_ => Refill());
         }
 
+        // Chỉ để thử game: làm gì cũng không tốn năng lượng. Không lưu.
+        public bool Free;
+
+        int Percent { get { return Free ? 0 : difficulty.Current.energyPercent; } }
+
         public int Current { get { return state.energy; } }
         public int Max { get { return balance.maxEnergy; } }
 
@@ -57,7 +62,7 @@ namespace Huewood.Core
         // Việc nhẹ: thiếu năng lượng thì không làm được, nhưng không ngất
         public bool SpendLight(int cost)
         {
-            if (difficulty.Current.energyPercent > 0 && state.energy < cost) return events.Fail("Bạn hết năng lượng rồi. Về gốc Cây Mẹ ngủ một giấc nhé.");
+            if (Percent > 0 && state.energy < cost) return events.Fail("Bạn hết năng lượng rồi. Về gốc Cây Mẹ ngủ một giấc nhé.");
             Take(cost);
             return true;
         }
@@ -65,7 +70,7 @@ namespace Huewood.Core
         // Việc nặng: được làm tới khi cạn. Cạn rồi thì nhắc một lần, cố thêm sẽ ngất.
         public bool SpendHeavy(int cost)
         {
-            if (state.energy > 0 || difficulty.Current.energyPercent == 0)
+            if (state.energy > 0 || Percent == 0)
             {
                 Take(cost);
                 return true;
@@ -82,7 +87,7 @@ namespace Huewood.Core
         // Mức khó tốn gấp rưỡi, nên phần lẻ được cộng dồn sang lần sau
         void Take(int cost)
         {
-            state.energyRemainder += cost * difficulty.Current.energyPercent;
+            state.energyRemainder += cost * Percent;
             state.energy = Math.Max(0, state.energy - state.energyRemainder / 100);
             state.energyRemainder %= 100;
         }

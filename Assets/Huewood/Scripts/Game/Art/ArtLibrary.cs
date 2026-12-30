@@ -97,7 +97,7 @@ namespace Huewood.Game
 
         public ArtPair Item(string id) { return items[id]; }
         public ArtPair[] Crop(string id) { return crops[id]; }
-        public ArtPair Slot(ToolbarSlot slot) { return slot.Universal ? tools["hoe"] : slot.Tool != null ? tools[slot.Tool.id] : slot.Crop != null ? items[slot.Crop.seedItemId] : items[slot.Item.id]; }
+        public ArtPair Slot(ToolbarSlot slot) { return slot.Tool != null ? tools[slot.Tool.id] : slot.Crop != null ? items[slot.Crop.seedItemId] : items[slot.Item.id]; }
         public ArtPair Tool(string id) { return tools[id]; }
         public ArtPair Building(string id, bool damaged = false) { return buildings[id][damaged ? 1 : 0]; }
         public ArtPair[,] Villager(string id) { return villagers[id]; }

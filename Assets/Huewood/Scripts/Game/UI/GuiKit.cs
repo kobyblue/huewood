@@ -14,7 +14,7 @@ namespace Huewood.Game
         public static readonly Color Green = new Color(0.36f, 0.66f, 0.33f);
         public static readonly Color Orange = new Color(0.94f, 0.60f, 0.24f);
 
-        public GUIStyle Text, Small, Bold, Title, Center, Count, Toast, Hint, Warning, Pale, PaleCenter;
+        public GUIStyle Text, Small, Bold, Title, Center, Count, Toast, Hint, Warning, Pale, PaleCenter, BigCenter;
         GUIStyle button;
         readonly Texture2D white;
 
@@ -105,6 +105,7 @@ namespace Huewood.Game
             Bold = Style(font, 15, FontStyle.Bold, TextAnchor.UpperLeft, Ink);
             Title = Style(font, 21, FontStyle.Bold, TextAnchor.UpperLeft, Ink);
             Center = Style(font, 12, FontStyle.Bold, TextAnchor.MiddleCenter, Ink);
+            BigCenter = Style(font, 20, FontStyle.Bold, TextAnchor.MiddleCenter, Ink);
             Count = Style(font, 14, FontStyle.Bold, TextAnchor.UpperRight, Ink);
             Toast = Style(font, 15, FontStyle.Normal, TextAnchor.MiddleCenter, Ink);
             Toast.wordWrap = true;

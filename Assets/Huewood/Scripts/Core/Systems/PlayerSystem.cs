@@ -17,6 +17,9 @@ namespace Huewood.Core
             events.Subscribe<DayStarted>(_ => { state.x = world.Region.treeX + 0.5f; state.y = world.Region.treeY - 0.7f; });
         }
 
+        // Chỉ để thử game: đi nhanh gấp mấy lần. Không lưu.
+        public float SpeedBoost = 1f;
+
         public float X { get { return state.x; } }
         public float Y { get { return state.y; } }
         public int TileX { get { return Floor(state.x); } }
@@ -27,6 +30,7 @@ namespace Huewood.Core
             float length = (float)Math.Sqrt(dirX * dirX + dirY * dirY);
             if (length < 0.01f) return;
             float speed = state.energy > 0 ? balance.walkSpeed : balance.tiredSpeed;
+            speed *= SpeedBoost;
             float step = speed * dt / Math.Max(1f, length);
             float nx = state.x + dirX * step, ny = state.y + dirY * step;
             // Xét từng trục để đi trượt dọc theo vật cản được

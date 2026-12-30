@@ -28,6 +28,7 @@ namespace Huewood.Core
     {
         public int day = 1;
         public float minutes;   // số phút tính từ 0 giờ
+        public WeatherKind weather;
     }
 
     [Serializable]

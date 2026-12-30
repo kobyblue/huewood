@@ -8,7 +8,7 @@ namespace Huewood.Game
     // Phần giao diện luôn hiện: ngày giờ, tiền, năng lượng, tiến độ màu, nhiệm vụ, thanh công cụ, lời nhắn
     public class Hud
     {
-        const float MaxSlotSize = 50f, MarkSize = 16f;
+        const float MaxSlotSize = 50f, MarkSize = 16f, FormWidth = 82f;
         const int MaxMessages = 5, MaxQuests = 3;
 
         class Message { public string Text; public float Left; }
@@ -81,16 +81,32 @@ namespace Huewood.Game
         public bool IsOverHud(Vector2 mouse)
         {
             var p = new Vector2(mouse.x, Screen.height - mouse.y) / GuiKit.Scale;
-            return ToolbarRect().Contains(p) || MenuRect.Contains(p);
+            return ToolbarRect().Contains(p) || MenuRect.Contains(p) || (game.HasUniversal && UniversalRect().Contains(p)) || (game.ChoosingForm && FormsRect().Contains(p));
         }
 
         static Rect MenuRect { get { return new Rect(12f, 100f, 196f, 26f); } }
 
-        float SlotSize { get { return Mathf.Min(MaxSlotSize, (GuiKit.Width - 30f) / game.Session.Toolbar.Count); } }
+        // Nông cụ vạn năng nằm ở ô riêng bên trái, không tính vào hàng ô
+        int First { get { return game.HasUniversal ? 1 : 0; } }
+
+        float SlotSize { get { return Mathf.Min(MaxSlotSize, (GuiKit.Width - 60f) / game.Session.Toolbar.Count); } }
+
+        Rect UniversalRect()
+        {
+            var bar = ToolbarRect();
+            return new Rect(bar.x - SlotSize - 18f, bar.y, SlotSize + 10f, bar.height);
+        }
+
+        Rect FormsRect()
+        {
+            var box = UniversalRect();
+            const float w = FormWidth * 5f + 14f, h = 74f;
+            return new Rect(Mathf.Clamp(box.x + box.width / 2f - w / 2f, 12f, GuiKit.Width - w - 12f), box.y - h - 8f, w, h);
+        }
 
         Rect ToolbarRect()
         {
-            float w = game.Session.Toolbar.Count * SlotSize + 10f;
+            float w = (game.Session.Toolbar.Count - First) * SlotSize + 10f;
             return new Rect((GuiKit.Width - w) / 2f, GuiKit.Height - SlotSize - 16f, w, SlotSize + 8f);
         }
 
@@ -98,6 +114,7 @@ namespace Huewood.Game
 
         public void Draw()
         {
+            if (game.Session.Weather.Current == WeatherKind.Rain) DrawRain();
             if (!game.Ui.IsOpen) DrawMarks();
             DrawStatus();
             DrawMenu();
@@ -105,7 +122,8 @@ namespace Huewood.Game
             DrawQuests();
             DrawToolbar();
             if (game.Ui.IsOpen) return;
-            DrawAction();
+            if (game.ChoosingForm) DrawForms();
+            else DrawAction();
             DrawHint();
         }
 
@@ -168,14 +186,25 @@ namespace Huewood.Game
             var s = game.Session;
             var slots = s.Toolbar;
             float size = SlotSize, k = size / MaxSlotSize;
-            for (int i = 0; i < slots.Count; i++)
+            if (game.HasUniversal)
+            {
+                var box = UniversalRect();
+                gui.Box(box);
+                var r = new Rect(box.x + 7f, box.y + 6f, 46f * k, 46f * k);
+                DrawSlot(r, k, game.SelectedSlot == 0, art.Tool(game.UniversalNow.id), "Q");
+                // Đang cầm sẵn mà bấm vào thì hiện các dạng
+                if (!game.Ui.IsOpen && GUI.Button(r, GUIContent.none, GUIStyle.none))
+                {
+                    if (game.SelectedSlot == 0) game.ToggleForms();
+                    else game.SelectedSlot = 0;
+                }
+            }
+            for (int i = First; i < slots.Count; i++)
             {
                 var slot = slots[i];
-                var r = new Rect(bar.x + 7f + i * size, bar.y + 6f, 46f * k, 46f * k);
-                gui.Fill(r, game.SelectedSlot == i ? GuiKit.Orange : GuiKit.PaperDark);
-                gui.Fill(new Rect(r.x + 3f, r.y + 3f, r.width - 6f, r.height - 6f), GuiKit.Paper);
-                gui.Icon(new Rect(r.x + 7f * k, r.y + 7f * k, 32f * k, 32f * k), art.Slot(slot));
-                if (i < 9) GUI.Label(new Rect(r.x + 5f, r.y + 1f, 20f, 16f), (i + 1).ToString(), gui.Small);
+                int place = i - First;
+                var r = new Rect(bar.x + 7f + place * size, bar.y + 6f, 46f * k, 46f * k);
+                DrawSlot(r, k, game.SelectedSlot == i, art.Slot(slot), place < 9 ? (place + 1).ToString() : "");
                 string itemId = slot.Crop != null ? slot.Crop.seedItemId : slot.Item != null && !slot.Item.isBow ? slot.Item.id : null;
                 if (itemId != null) GUI.Label(new Rect(r.x + 3f, r.yMax - 20f, r.width - 7f, 18f), s.Inventory.Count(itemId).ToString(), gui.Count);
                 if (slot.Tool != null && s.Tools.Condition(slot.Tool) < 1f)
@@ -184,6 +213,48 @@ namespace Huewood.Game
                     gui.Fill(new Rect(r.x + 5f, r.yMax - 7f, (r.width - 10f) * left, 3f), left > 0.25f ? GuiKit.Green : GuiKit.Orange);
                 }
                 if (!game.Ui.IsOpen && GUI.Button(r, GUIContent.none, GUIStyle.none)) game.SelectedSlot = i;
+            }
+        }
+
+        void DrawSlot(Rect r, float k, bool selected, ArtPair icon, string key)
+        {
+            gui.Fill(r, selected ? GuiKit.Orange : GuiKit.PaperDark);
+            gui.Fill(new Rect(r.x + 3f, r.y + 3f, r.width - 6f, r.height - 6f), GuiKit.Paper);
+            gui.Icon(new Rect(r.x + 7f * k, r.y + 7f * k, 32f * k, 32f * k), icon);
+            GUI.Label(new Rect(r.x + 5f, r.y + 1f, 20f, 16f), key, gui.Small);
+        }
+
+        // Các dạng của nông cụ vạn năng, hiện ngay trên ô của nó
+        void DrawForms()
+        {
+            var box = FormsRect();
+            gui.Box(box);
+            for (int i = 0; i < GameController.Forms.Length; i++)
+            {
+                var form = GameController.Forms[i];
+                var tool = form == null ? null : game.Session.Tools.Best(form.Value);
+                var r = new Rect(box.x + 7f + i * FormWidth, box.y + 7f, FormWidth - 3f, box.height - 14f);
+                gui.Fill(r, game.FormIndex == i ? GuiKit.Orange : GuiKit.PaperDark);
+                gui.Fill(new Rect(r.x + 3f, r.y + 3f, r.width - 6f, r.height - 6f), GuiKit.Paper);
+                GUI.Label(new Rect(r.x + 6f, r.y + 3f, 20f, 16f), (i + 1).ToString(), gui.Small);
+                if (tool != null) gui.Icon(new Rect(r.x + r.width / 2f - 14f, r.y + 7f, 28f, 28f), art.Tool(tool.id));
+                else GUI.Label(new Rect(r.x, r.y + 9f, r.width, 24f), "A", gui.BigCenter);
+                GUI.Label(new Rect(r.x, r.y + 38f, r.width, 18f), tool == null ? "Tự động" : tool.name, gui.Center);
+                if (GUI.Button(r, GUIContent.none, GUIStyle.none)) game.PickForm(i);
+            }
+        }
+
+        // Vệt mưa rơi chéo, phủ dưới các ô giao diện
+        void DrawRain()
+        {
+            gui.Fill(new Rect(0f, 0f, GuiKit.Width, GuiKit.Height), new Color(0.16f, 0.22f, 0.34f, 0.20f));
+            var drop = new Color(0.78f, 0.87f, 1f, 0.75f);
+            for (int i = 0; i < 150; i++)
+            {
+                float speed = 420f + i % 7 * 45f;
+                float y = Mathf.Repeat(i * 0.5698f % 1f * (GuiKit.Height + 40f) + Time.time * speed, GuiKit.Height + 40f) - 20f;
+                float x = Mathf.Repeat(i * 0.7549f % 1f * GuiKit.Width - y * 0.15f, GuiKit.Width);
+                gui.Fill(new Rect(x, y, 2f, 15f), drop);
             }
         }
 
