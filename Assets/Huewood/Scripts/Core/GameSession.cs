@@ -27,6 +27,9 @@ namespace Huewood.Core
         public readonly DifficultySystem Difficulty;
         public readonly InventorySystem Inventory;
         public readonly ToolSystem Tools;
+        public readonly UniversalTool Universal;
+        public readonly WeatherSystem Weather;
+        public readonly GodTools God;
         public readonly EnergySystem Energy;
         public readonly WorldSystem World;
         public readonly PlayerSystem Player;
@@ -60,6 +63,8 @@ namespace Huewood.Core
             World = new WorldSystem(state.world, db, Events);
             Player = new PlayerSystem(state.player, db.Balance, World, Events);
             Farming = new FarmingSystem(db, World, Inventory, Energy, Story, Events);
+            Weather = new WeatherSystem(state.clock, World, Events);
+            Universal = new UniversalTool(db, World, Tools);
             Gathering = new GatheringSystem(db, World, Inventory, Energy, Story, Events);
             Color = new ColorSystem(World, Events);
             Shop = new ShopSystem(state.shop, db, Inventory, Difficulty, Events);
@@ -70,6 +75,7 @@ namespace Huewood.Core
             Rocks = new RockSystem(World, Story, Events, rng);
             Quests = new QuestSystem(db, Story, World, Villagers, Color, Inventory, Difficulty, Events);
             Director = new StoryDirector(this);
+            God = new GodTools(this);
 
             Events.Subscribe<InventoryChanged>(_ => toolbar = null);
             Events.Subscribe<DifficultyChanged>(_ => toolbar = null);
@@ -99,6 +105,7 @@ namespace Huewood.Core
             Villagers.Tick(dt);
             Animals.Tick(dt);
             Clock.Tick(dt);
+            Universal.Tick(dt);
             Director.Tick();
         }
 
@@ -123,7 +130,8 @@ namespace Huewood.Core
             if (Farming.IsRipe(World.Tile(x, y))) return Farming.Harvest(x, y);
             if (slot.Crop != null) return Farming.Plant(slot.Crop, x, y);
             if (slot.Item != null) return PlaceItem(slot.Item, x, y);
-            return Work(slot.Universal ? ToolFor(x, y) : slot.Tool, x, y);
+            var tool = slot.Universal ? Universal.Choose(x, y) : slot.Tool;
+            return tool != null && Work(tool, x, y);
         }
 
         bool Work(ToolDef tool, int x, int y)
@@ -132,16 +140,9 @@ namespace Huewood.Core
             {
                 case ToolKind.Hoe: return Farming.Till(tool, x, y);
                 case ToolKind.WateringCan: return Farming.Water(tool, x, y);
+                case ToolKind.Pickaxe: return World.Tile(x, y).tilled ? Farming.Untill(tool, x, y) : Gathering.Hit(tool, x, y);
                 default: return Gathering.Hit(tool, x, y);
             }
-        }
-
-        // Nông cụ vạn năng tự chọn việc hợp với ô đang nhắm
-        ToolDef ToolFor(int x, int y)
-        {
-            var t = World.Tile(x, y);
-            var node = Db.Node(t.node);
-            return Tools.Best(node != null ? node.tool : t.tilled ? ToolKind.WateringCan : ToolKind.Hoe);
         }
 
         bool PlaceItem(ItemDef item, int x, int y)

@@ -354,10 +354,14 @@ namespace Huewood.Game
             }
             else if (tool == 2)
             {
-                string[] a = { "..SSs", ".SSss", "SSsss", "SSss.", "Ss..." };
-                for (int y = 0; y < 5; y++) for (int x = 0; x < 5; x++)
-                    if (a[y][x] != '.') im[6 + x, 2 + y] = a[y][x] == 'S' ? s1 : s2;
-                im[11, 2] = s3; im[11, 3] = s3; im[12, 2] = s3;
+                // Lưỡi xòe về phía trên bên trái cán, to hẳn ra để không lẫn với cuốc
+                for (int y = 0; y < 12; y++)
+                for (int x = 0; x < 14; x++)
+                {
+                    float along = (x - y - 5) / 2f, away = (15 - x - y) / 2f;
+                    if (away < 0.5f || away > 4f || Math.Abs(along) > 1f + away * 0.6f) continue;
+                    im[x, y] = away >= 3.5f ? s1 : along < -1f ? s3 : s2;
+                }
             }
             else
             {

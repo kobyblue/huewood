@@ -28,6 +28,10 @@ namespace Huewood.Game
         public bool Craft { get { return Input.GetKeyDown(KeyCode.C); } }
         public bool Quests { get { return Input.GetKeyDown(KeyCode.J); } }
 
+        // Đổi dạng nông cụ vạn năng
+        public bool Form { get { return Input.GetKeyDown(KeyCode.Q); } }
+        public bool God { get { return Input.GetKeyDown(KeyCode.F1); } }
+
         // Phím số 1 đến 9, trả về 0 đến 8. -1 = không bấm.
         public int Number
         {
@@ -42,11 +46,11 @@ namespace Huewood.Game
         public bool UseMouse { get { return Input.GetMouseButton(0); } }
         public Vector3 MousePosition { get { return Input.mousePosition; } }
 
-        // Ô công cụ mới sau khi bấm phím số hoặc lăn chuột
-        public int ChooseSlot(int current, int count)
+        // Ô mới sau khi bấm phím số hoặc lăn chuột. first = ô ứng với phím số 1.
+        public int ChooseSlot(int current, int count, int first = 0)
         {
             int number = Number;
-            if (number >= 0 && number < count) return number;
+            if (number >= 0 && number + first < count) return number + first;
             float wheel = Input.mouseScrollDelta.y;
             if (wheel == 0f) return current;
             return (current + (wheel < 0f ? 1 : count - 1)) % count;

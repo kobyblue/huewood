@@ -19,8 +19,11 @@ Lần đầu mở, Unity tạo thêm file `.meta` và `ProjectSettings`. Hãy co
 | WASD, mũi tên | Đi lại |
 | 1 đến 9, lăn chuột | Chọn nông cụ, hạt giống, công trình |
 | Chuột trái, phím cách | Dùng lên ô được khoanh |
+| Cúp | Đập đá, hoặc phá ô đã cuốc về đất thường (ô đang có cây thì giữ nguyên) |
+| Q | Chọn dạng cho nông cụ vạn năng (mức dễ), rồi bấm 1 đến 5 |
 | E | Nói chuyện, xem, mở rương, ngủ |
 | I hoặc Tab, C, J | Túi đồ, chế tạo, sổ nhiệm vụ |
+| F1 | Bảng God để thử game: giờ, ngày, thời tiết, tiền, đồ, nhiệm vụ... Chỉ có trong Unity Editor và Development Build |
 | Esc | Tạm dừng, hoặc thôi dời công trình |
 
 ## Cấu trúc

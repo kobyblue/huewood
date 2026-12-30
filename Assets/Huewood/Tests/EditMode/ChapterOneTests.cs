@@ -142,6 +142,22 @@ namespace Huewood.Tests
             Assert.IsTrue(s.Story.Has(StoryFlags.ChapterOneDone));
         }
 
+        // Bảng God đi được hết chương, để thử một đoạn giữa chừng mà không phải chơi lại từ đầu
+        [Test]
+        public void GodCanWalkThroughTheWholeChapter()
+        {
+            PlayPrologue(new Prologue(s), 0);
+            for (int i = 0; i < 40 && !s.Story.Has(StoryFlags.ChapterOneDone); i++)
+            {
+                PlayScenes();
+                var next = s.Quests.Active.FirstOrDefault(q => !q.side);
+                if (next != null) s.God.Finish(next);
+                else s.God.SkipDays(1);
+            }
+            Assert.IsTrue(s.Story.Has(StoryFlags.ChapterOneDone));
+            Assert.IsTrue(s.Villagers.HasHome("willow") && s.Villagers.HasHome("finn"));
+        }
+
         // Người chơi phải đi bộ tới được cạnh bẫy sau khi chặt rừng rậm chắn đường
         [Test]
         public void FinnIsBehindDeepForest()

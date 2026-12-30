@@ -29,6 +29,18 @@ namespace Huewood.Core
             return Done(Sound.Hoe, x, y);
         }
 
+        // Cúp phá ô đã cuốc về đất thường. Ô đang có cây thì giữ nguyên, để lỡ tay không mất cây.
+        public bool Untill(ToolDef pickaxe, int x, int y)
+        {
+            var t = world.Tile(x, y);
+            if (t == null || !t.tilled) return false;
+            if (!string.IsNullOrEmpty(t.crop)) return events.Fail("Ô này đang có cây. Thu hoạch xong mới phá được.");
+            if (!energy.SpendHeavy(pickaxe)) return false;
+            t.tilled = false;
+            t.watered = false;
+            return Done(Sound.Hoe, x, y);
+        }
+
         public bool Water(ToolDef can, int x, int y)
         {
             var t = world.Tile(x, y);

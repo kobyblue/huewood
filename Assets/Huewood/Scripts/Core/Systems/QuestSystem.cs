@@ -62,7 +62,7 @@ namespace Huewood.Core
         int CountBuildings(BuildingKind kind) { return world.Buildings.Count(b => db.Building(b.id).kind == kind); }
 
         // Xong một nhiệm vụ có thể mở nhiệm vụ khác, nên lặp tới khi không còn gì đổi
-        void Refresh()
+        internal void Refresh()
         {
             again = true;
             if (refreshing) return;

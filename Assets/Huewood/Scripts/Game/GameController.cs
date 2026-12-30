@@ -34,6 +34,10 @@ namespace Huewood.Game
         string heldId;           // món đang cầm, để giữ đúng ô khi thanh công cụ thay đổi
         int heldCount;
 
+        // Các dạng của nông cụ vạn năng, theo thứ tự phím 1 đến 5. null = tự động.
+        public static readonly ToolKind?[] Forms = { null, ToolKind.Hoe, ToolKind.WateringCan, ToolKind.Axe, ToolKind.Pickaxe };
+        public bool ChoosingForm { get; private set; }
+
         // Hai việc cần chọn một ô trên bản đồ, mỗi lúc chỉ có một. null = không làm.
         BuildingState moving;
         VillagerDef asking;
@@ -66,6 +70,7 @@ namespace Huewood.Game
             world = new WorldView(Session, art);
             Ui.Hud.Clear();
             StopChoosing();
+            ChoosingForm = false;
 
             Session.Events.Subscribe<MessageShown>(e => Ui.Hud.ShowMessage(e.Text));
             Session.Events.Subscribe<SoundPlayed>(e =>
@@ -100,11 +105,13 @@ namespace Huewood.Game
                 if (input.Cancel) Ui.Cancel();
                 else Ui.Current.Update(this, input, dt);
             }
+            else if (input.Cancel && ChoosingForm) ChoosingForm = false;
             else if (input.Cancel && IsChoosing) StopChoosing();
             else if (input.Cancel) Ui.Cancel();
             else if (input.Bag) Open(new BagPanel());
             else if (input.Craft) Open(new CraftPanel());
             else if (input.Quests) Open(new QuestPanel());
+            else if (input.God && GodPanel.Available) Open(new GodPanel());
             else walking = Play(dt);
 
             KeepSlot();
@@ -119,7 +126,9 @@ namespace Huewood.Game
         bool Play(float dt)
         {
             bool walking = Walk(dt);
-            SelectedSlot = input.ChooseSlot(SelectedSlot, Session.Toolbar.Count);
+            if (input.Form) ToggleForms();
+            if (ChoosingForm) PickForm(input.ChooseSlot(FormIndex, Forms.Length), input.Number < 0);
+            else SelectedSlot = input.ChooseSlot(SelectedSlot, Session.Toolbar.Count, HasUniversal ? 1 : 0);
             UpdateTarget();
             UseTarget();
             if (input.Interact && !IsChoosing && !Ui.IsOpen)
@@ -169,6 +178,30 @@ namespace Huewood.Game
 
         ToolbarSlot Held { get { return Session.Toolbar[Mathf.Clamp(SelectedSlot, 0, Session.Toolbar.Count - 1)]; } }
 
+        // ---------- Nông cụ vạn năng ----------
+
+        // Có thì nó luôn là món đầu tiên, nằm ở ô riêng nên không chiếm phím số nào
+        public bool HasUniversal { get { return Session.Toolbar[0].Universal; } }
+
+        public int FormIndex { get { return System.Array.IndexOf(Forms, Session.Universal.Form); } }
+
+        // Cầm nông cụ vạn năng lên và hiện các dạng của nó. Gọi lần nữa thì đóng.
+        public void ToggleForms()
+        {
+            if (!HasUniversal || IsChoosing) return;
+            SelectedSlot = 0;
+            ChoosingForm = !ChoosingForm;
+        }
+
+        public void PickForm(int index, bool keepOpen = false)
+        {
+            Session.Universal.Form = Forms[index];
+            ChoosingForm = keepOpen;
+        }
+
+        // Nông cụ mà nó sẽ biến thành nếu dùng lên ô đang nhắm
+        public ToolDef UniversalNow { get { return Session.Universal.Preview(targetX, targetY); } }
+
         BuildingDef HeldBuilding { get { return Held.Item == null ? null : db.Building(Held.Item.id); } }
 
         void UseTarget()
@@ -176,6 +209,7 @@ namespace Huewood.Game
             bool mouse = input.UseMouse && !Ui.Hud.IsOverHud(input.MousePosition);
             if (!mouse && !input.UseKey) { needRelease = false; nextUse = 0f; return; }
             if (needRelease || Time.time < nextUse) return;
+            ChoosingForm = false;
             if (IsChoosing) { Choose(); return; }
             if (Held.Item != null && Held.Item.isBow) { Shoot(mouse); return; }
 
@@ -298,7 +332,8 @@ namespace Huewood.Game
                 if (asking != null) return "Chọn khoảng ruộng cần giúp. Esc để thôi.";
                 var option = interactions.Find(targetX, targetY);
                 if (option != null) return option.Text;
-                return Held.Universal ? "Nông cụ vạn năng" : Held.Tool != null ? Held.Tool.name : Held.Crop != null ? db.Item(Held.Crop.seedItemId).name : Held.Item.name;
+                if (Held.Universal) return (Session.Universal.Form == null ? "Tự động: " : "") + UniversalNow.name + " (Q để đổi)";
+                return Held.Tool != null ? Held.Tool.name : Held.Crop != null ? db.Item(Held.Crop.seedItemId).name : Held.Item.name;
             }
         }
 
@@ -309,6 +344,7 @@ namespace Huewood.Game
         public void Open(GamePanel panel)
         {
             needRelease = true;
+            ChoosingForm = false;
             Ui.Open(panel);
         }
 

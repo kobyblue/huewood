@@ -151,6 +151,12 @@ namespace Huewood.Core
             state.nextRaidDay = 0;
             if (!RaidsOn) return;
             state.nextRaidDay = Math.Max(FirstWildDay + 1, fromDay + rng.Next(difficulty.Current.raidMinDays, difficulty.Current.raidMaxDays + 1));
+            ChooseRaiders();
+        }
+
+        void ChooseRaiders()
+        {
+            state.raiders.Clear();
             var candidates = db.Animals.Where(a => a.raidFromDay > 0 && a.raidFromDay <= state.nextRaidDay).ToList();
             if (candidates.Count == 0) { state.nextRaidDay = 0; return; }
             var leader = candidates[rng.Next(candidates.Count)];
@@ -194,6 +200,15 @@ namespace Huewood.Core
             return string.Join(", ", ids.GroupBy(id => id).Select(g => (g.Count() > 1 ? g.Count() + " " : "") + db.Animal(g.Key).name.ToLower()));
         }
 
+        // Chỉ để thử game: thú tới ngay đêm nay, kể cả ở mức dễ
+        internal void RaidTonight()
+        {
+            state.nextRaidDay = clock.Day;
+            ChooseRaiders();
+            world.RemoveProps(PropKinds.BeastTrack);
+            LeaveTracks();
+        }
+
         // Ba dấu chân đi từ mép rừng vào trong
         void LeaveTracks()
         {
@@ -205,7 +220,7 @@ namespace Huewood.Core
                 int inside = r.borderSize + 1 + i * 2, x, ty;
                 if (world.NearestFree(fromLeft ? inside : r.width - 1 - inside, y, out x, out ty)) world.AddProp(PropKinds.BeastTrack, i + 1, x, ty);
             }
-            events.Say("Có dấu chân " + RaidersText(state.raiders) + " ở bìa rừng phía " + (fromLeft ? "tây" : "đông") + ". Đêm mai chúng sẽ tới ruộng.");
+            events.Say("Có dấu chân " + RaidersText(state.raiders) + " ở bìa rừng phía " + (fromLeft ? "tây" : "đông") + ". Đêm " + (state.nextRaidDay > clock.Day ? "mai" : "nay") + " chúng sẽ tới ruộng.");
             story.Set(StoryFlags.BeastTracksSeen);
         }
 
