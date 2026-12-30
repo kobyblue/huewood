@@ -140,6 +140,7 @@ namespace Huewood.Core
             {
                 case ToolKind.Hoe: return Farming.Till(tool, x, y);
                 case ToolKind.WateringCan: return Farming.Water(tool, x, y);
+                case ToolKind.Pickaxe: return World.Tile(x, y).tilled ? Farming.Untill(tool, x, y) : Gathering.Hit(tool, x, y);
                 default: return Gathering.Hit(tool, x, y);
             }
         }

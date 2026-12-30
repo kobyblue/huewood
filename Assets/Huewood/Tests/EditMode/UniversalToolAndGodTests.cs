@@ -65,6 +65,47 @@ namespace Huewood.Tests
             Assert.AreEqual(ToolKind.Hoe, s.Universal.Preview(-1, -1).kind);
         }
 
+        // ---------- Phá ô đất đã cuốc bằng cúp ----------
+
+        [Test]
+        public void PickaxeTurnsTilledSoilBackIntoGround()
+        {
+            game.Use("hoe");
+            game.Use("can");
+            int energy = s.Energy.Current;
+            Assert.IsTrue(game.Use("pickaxe"));
+            Assert.IsFalse(game.Target.tilled);
+            Assert.IsFalse(game.Target.watered);
+            Assert.AreEqual(energy - 4, s.Energy.Current);
+            Assert.IsFalse(game.Use("pickaxe"), "đất thường thì không có gì để phá");
+            Assert.AreEqual(energy - 4, s.Energy.Current);
+            Assert.IsTrue(game.Use("hoe"), "cuốc lại được");
+        }
+
+        [Test]
+        public void PickaxeLeavesGrowingCropsAlone()
+        {
+            game.PlantCarrot();
+            int energy = s.Energy.Current;
+            Assert.IsFalse(game.Use("pickaxe"));
+            Assert.IsTrue(game.Target.tilled);
+            Assert.AreEqual("carrot", game.Target.crop);
+            Assert.AreEqual(energy, s.Energy.Current);
+        }
+
+        [Test]
+        public void OnlyThePickaxeFormOfTheUniversalToolBreaksSoil()
+        {
+            s.SetDifficulty("easy");
+            game.Target.tilled = true;
+            game.Use("universal");
+            game.Use("universal");
+            Assert.IsTrue(game.Target.tilled, "tự động chỉ tưới");
+            s.Universal.Form = ToolKind.Pickaxe;
+            Assert.IsTrue(game.Use("universal"));
+            Assert.IsFalse(game.Target.tilled);
+        }
+
         // ---------- Thời tiết ----------
 
         [Test]
