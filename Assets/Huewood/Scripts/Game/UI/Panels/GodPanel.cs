@@ -101,6 +101,9 @@ namespace Huewood.Game
             var quest = s.Quests.Active.OrderBy(q => q.side).ThenBy(q => q.order).FirstOrDefault();
             if (quest == null) GUI.Label(new Rect(cell.x + 4f, cell.y + 5f, cell.width, 20f), "Không có việc nào. Đóng bảng để xem cảnh tiếp theo, hoặc sang ngày.", gui.Small);
             else if (Button("Làm xong: " + quest.name)) s.God.Finish(quest);
+
+            GUI.Label(new Rect(panel.x + 16f, panel.yMax - 28f, PanelWidth - 32f, 20f),
+                "Đang chạy " + Mathf.RoundToInt(1f / Mathf.Max(0.001f, Time.smoothDeltaTime)) + " fps, khóa ở " + GameSettings.MaxFps, gui.Small);
         }
     }
 }
