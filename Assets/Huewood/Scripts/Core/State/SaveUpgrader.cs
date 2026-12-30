@@ -24,10 +24,22 @@ namespace Huewood.Core
                 if (def == null) continue; // vùng đã bị gỡ khỏi game: giữ nguyên, không dùng tới
                 if (region.tiles == null || region.tiles.Length != def.width * def.height) return false;
                 foreach (var t in region.tiles) CleanTile(t, db);
+                region.buildings.RemoveAll(b => db.Building(b.id) == null);
+                foreach (var b in region.buildings) CleanStacks(b.items, db);
             }
             CleanStacks(s.inventory.items, db);
             CleanStacks(s.shop.soldToday, db);
+            s.villagers.RemoveAll(v => db.Villager(v.id) == null);
+            s.animals.raiders.RemoveAll(id => db.Animal(id) == null);
+            s.player.tools.RemoveAll(id => db.Tool(id) == null);
+            ChooseForOldSave(s.story.flags);
             return true;
+        }
+
+        // Bản lưu từ trước khi có đoạn mở đầu: coi như đã cứu đứa trẻ
+        static void ChooseForOldSave(List<string> flags)
+        {
+            if (flags.Contains(StoryFlags.IntroSeen) && !flags.Contains(StoryFlags.SavedChild) && !flags.Contains(StoryFlags.StoodStill)) flags.Add(StoryFlags.SavedChild);
         }
 
         static void CleanTile(TileState t, GameDatabase db)

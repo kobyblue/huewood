@@ -7,10 +7,12 @@ namespace Huewood.Core
         readonly WorldSystem world;
         readonly InventorySystem inventory;
         readonly EnergySystem energy;
+        readonly StorySystem story;
         readonly EventBus events;
 
-        public FarmingSystem(GameDatabase db, WorldSystem world, InventorySystem inventory, EnergySystem energy, EventBus events)
+        public FarmingSystem(GameDatabase db, WorldSystem world, InventorySystem inventory, EnergySystem energy, StorySystem story, EventBus events)
         {
+            this.story = story;
             this.db = db;
             this.world = world;
             this.inventory = inventory;
@@ -22,7 +24,7 @@ namespace Huewood.Core
         public bool Till(ToolDef hoe, int x, int y)
         {
             var t = world.Tile(x, y);
-            if (world.IsBlocked(x, y) || t.tilled || !energy.SpendHeavy(hoe.energyCost)) return false;
+            if (!world.IsFree(x, y) || t.tilled || !energy.SpendHeavy(hoe)) return false;
             t.tilled = true;
             return Done(Sound.Hoe, x, y);
         }
@@ -30,14 +32,15 @@ namespace Huewood.Core
         public bool Water(ToolDef can, int x, int y)
         {
             var t = world.Tile(x, y);
-            if (t == null || !t.tilled || t.watered || !energy.SpendLight(can.energyCost)) return false;
+            if (t == null || !t.tilled || t.watered || !energy.SpendLight(can)) return false;
             t.watered = true;
+            story.Add(StoryCounters.Water, 1);
             return Done(Sound.Water, x, y);
         }
 
         public bool Plant(CropDef crop, int x, int y)
         {
-            if (world.IsBlocked(x, y)) return false;
+            if (!world.IsFree(x, y)) return false;
             var t = world.Tile(x, y);
             if (!t.tilled) return events.Fail("Cần cuốc đất trước khi gieo.");
             if (!string.IsNullOrEmpty(t.crop)) return false;
@@ -45,6 +48,7 @@ namespace Huewood.Core
                 return events.Fail("Hết " + db.Item(crop.seedItemId).name.ToLower() + ". Mua thêm ở chỗ mèo nhé.");
             t.crop = crop.id;
             t.growth = 0;
+            story.Add(StoryCounters.Plant, 1);
             return Done(Sound.Plant, x, y);
         }
 
@@ -53,11 +57,13 @@ namespace Huewood.Core
             var t = world.Tile(x, y);
             if (!IsRipe(t)) return false;
             var crop = db.Crop(t.crop);
+            if (!inventory.HasRoom(crop.produceItemId, crop.yield)) return events.Fail(InventorySystem.FullMessage);
             t.crop = "";
             t.growth = 0;
             inventory.Add(crop.produceItemId, crop.yield);
             events.Say("+" + crop.yield + " " + db.Item(crop.produceItemId).name.ToLower());
             events.Publish(new CropHarvested { Crop = crop, Amount = crop.yield });
+            story.Add(StoryCounters.Harvest, 1);
             return Done(Sound.Harvest, x, y);
         }
 
@@ -65,6 +71,16 @@ namespace Huewood.Core
         {
             var crop = t == null ? null : db.Crop(t.crop);
             return crop != null && t.growth >= crop.days;
+        }
+
+        // Cây trong ô này lớn thêm một ngày. Trả về false nếu không có cây hoặc cây đã chín.
+        public bool GrowOneDay(int x, int y)
+        {
+            var t = world.Tile(x, y);
+            if (t == null || string.IsNullOrEmpty(t.crop) || IsRipe(t)) return false;
+            t.growth++;
+            world.NotifyChanged(x, y);
+            return true;
         }
 
         // 0 = mới gieo, 1 = nảy mầm, 2 = gần chín, 3 = chín

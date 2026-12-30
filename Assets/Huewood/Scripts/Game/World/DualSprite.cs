@@ -27,6 +27,8 @@ namespace Huewood.Game
             return go.AddComponent<SpriteRenderer>();
         }
 
+        public void Destroy() { Object.Destroy(Root); }
+
         public int Order
         {
             set { gray.sortingOrder = value; color.sortingOrder = value + 1; }
@@ -61,6 +63,8 @@ namespace Huewood.Game
             gray.color = new Color(1f, 1f, 1f, alpha);
             color.color = new Color(1f, 1f, 1f, value * alpha);
         }
+
+        public void SetAngle(float degrees) { Root.transform.localRotation = Quaternion.Euler(0f, 0f, degrees); }
 
         public void SetPosition(float x, float y)
         {

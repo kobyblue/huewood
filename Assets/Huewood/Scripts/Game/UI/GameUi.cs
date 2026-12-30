@@ -5,6 +5,12 @@ namespace Huewood.Game
     {
         public virtual bool HidesHud { get { return false; } }
 
+        // Lời nhắn đứng yên, chờ tới khi bảng đóng mới hiện
+        public virtual bool HoldsMessages { get { return false; } }
+
+        // Đọc phím khi bảng đang mở
+        public virtual void Update(GameController game, PlayerInput input, float dt) { }
+
         public abstract void Draw(GameController game, GuiKit gui, ArtLibrary art);
 
         // Người chơi bấm Esc
@@ -50,6 +56,7 @@ namespace Huewood.Game
             var panel = Current;
             if (panel == null || !panel.HidesHud) Hud.Draw();
             if (panel != null) panel.Draw(game, gui, art);
+            if (panel == null || !panel.HoldsMessages) Hud.DrawMessages(panel != null);
         }
     }
 }

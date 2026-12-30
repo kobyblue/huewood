@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0046f470930fbcacf6a2c2cd1f75171d, type: 3}
+  m_Name: p1_3
+  m_EditorClassIdentifier: 
+  def:
+    id: "p1_3"
+    code: "P1-3"
+    name: "T\u00fai r\u1ed9ng h\u01a1n"
+    order: 13
+    side: 1
+    needsRaids: 0
+    lastObjectiveIsEnough: 0
+    requires:
+    - "got_hide"
+    objectives:
+    - kind: 0
+      target: "craft_leather_bag"
+      count: 1
+      text: "L\u00e0m t\u00fai da (4 da th\u00fa)"
+    rewards: []
+    rewardText: "T\u00fai th\u00eam 6 \u00f4"

@@ -36,6 +36,7 @@ namespace Huewood.Tests
                 new ToolDef { id = "hoe", kind = ToolKind.Hoe, order = 0, energyCost = 2 },
                 new ToolDef { id = "can", kind = ToolKind.WateringCan, order = 1, energyCost = 1 },
                 new ToolDef { id = "axe", kind = ToolKind.Axe, order = 2, energyCost = 4 },
+                new ToolDef { id = "stone_axe", name = "Rìu đá", kind = ToolKind.Axe, order = 2, level = 2, energyCost = 4 },
                 new ToolDef { id = "pickaxe", kind = ToolKind.Pickaxe, order = 3, energyCost = 4 },
             };
             var nodes = new[]
@@ -52,11 +53,92 @@ namespace Huewood.Tests
             };
             var balance = new BalanceDef
             {
-                startRegionId = "forest", startMoney = 200, maxEnergy = 100, faintMoneyPercent = 5,
+                startRegionId = "forest", startMoney = 200, maxEnergy = 100,
                 dayStartHour = 6, dayEndHour = 24, realMinutesPerDay = 15, walkSpeed = 4, tiredSpeed = 2,
                 fullPriceLimit = 20, overLimitPercent = 70,
             };
-            return new GameDatabase(balance, items, crops.Concat(extraCrops), tools, nodes, new[] { region });
+            var content = new GameContent
+            {
+                Balance = balance, Items = items.Concat(Chapter1Items()), Crops = crops.Concat(extraCrops), Tools = tools, Nodes = nodes, Regions = new[] { region },
+            };
+            AddChapter1(content);
+            return new GameDatabase(content);
+        }
+
+        static ItemDef[] Chapter1Items()
+        {
+            return new[]
+            {
+                new ItemDef { id = "bench", name = "Bàn chế tạo", category = ItemCategory.Building },
+                new ItemDef { id = "chest", name = "Rương", category = ItemCategory.Building },
+                new ItemDef { id = "fence", name = "Hàng rào gỗ", category = ItemCategory.Building },
+                new ItemDef { id = "gate", name = "Cổng gỗ", category = ItemCategory.Building },
+                new ItemDef { id = "house", name = "Nhà nhỏ", category = ItemCategory.Building },
+                new ItemDef { id = "meat", name = "Thịt", category = ItemCategory.Material, sellPrice = 20 },
+                new ItemDef { id = "hide", name = "Da thú", category = ItemCategory.Material, sellPrice = 25 },
+                new ItemDef { id = "bow", name = "Cung gỗ", category = ItemCategory.Keepsake, isBow = true },
+                new ItemDef { id = "bag", name = "Túi da", category = ItemCategory.Keepsake, extraBagSlots = 2 },
+            };
+        }
+
+        static void AddChapter1(GameContent c)
+        {
+            c.Recipes = new[]
+            {
+                new RecipeDef { id = "bench", outputItemId = "bench", unlockItemId = "wood", ingredients = new[] { Stack("wood", 10), Stack("stone", 4) } },
+                new RecipeDef { id = "chest", outputItemId = "chest", unlockItemId = "wood", needsBench = true, ingredients = new[] { Stack("wood", 15) } },
+                new RecipeDef { id = "stone_axe", outputToolId = "stone_axe", unlockItemId = "stone", needsBench = true, ingredients = new[] { Stack("wood", 10), Stack("stone", 8) } },
+                new RecipeDef { id = "house", outputItemId = "house", unlockFlag = "met_willow", needsBench = true, money = 100, ingredients = new[] { Stack("wood", 40) } },
+            };
+            c.Buildings = new[]
+            {
+                new BuildingDef { id = "bench", kind = BuildingKind.Bench },
+                new BuildingDef { id = "chest", kind = BuildingKind.Chest },
+                new BuildingDef { id = "fence", kind = BuildingKind.Fence, durability = 50, repairItemId = "wood", repairAmount = 1 },
+                new BuildingDef { id = "gate", kind = BuildingKind.Gate, durability = 50, repairItemId = "wood", repairAmount = 1 },
+                new BuildingDef { id = "house", kind = BuildingKind.House, width = 3, height = 2, nights = 1 },
+            };
+            c.Villagers = new[]
+            {
+                new VillagerDef { id = "willow", name = "Willow", passive = PassiveSkill.WaterCrops, passiveAmount = 3, active = ActiveSkill.GrowCrops },
+                new VillagerDef { id = "finn", name = "Finn", passive = PassiveSkill.EarlyWarning, passiveAmount = 2, active = ActiveSkill.SureHunt, huntRewards = new[] { Stack("meat", 3), Stack("hide", 2) } },
+            };
+            c.Animals = new[]
+            {
+                new AnimalDef { id = "rabbit", name = "Thỏ", strength = 15, herdSize = 2, appetite = 1, perDay = 2, speed = 2, drops = new[] { Stack("meat", 1), Stack("hide", 1) } },
+                new AnimalDef { id = "deer", name = "Hươu", big = true, strength = 40, herdSize = 1, appetite = 2, perDay = 1, speed = 2, raidFromDay = 1, drops = new[] { Stack("meat", 2), Stack("hide", 2) } },
+            };
+            c.Difficulties = new[]
+            {
+                new DifficultyDef { id = "easy", name = "Dễ", energyPercent = 0, universalTool = true, faintMoneyPercent = 0 },
+                new DifficultyDef { id = "normal", name = "Trung bình", raidMinDays = 5, raidMaxDays = 7 },
+                new DifficultyDef { id = "hard", name = "Khó", energyPercent = 150, toolDurability = 3, raidMinDays = 3, raidMaxDays = 4, herd = true, faintMoneyPercent = 10, faintLosesItem = true, sellPercent = 90 },
+            };
+            c.Quests = new[]
+            {
+                new QuestDef { id = "q1", code = "Q1", name = "Người mới", requires = new[] { StoryFlags.IntroSeen }, rewards = new[] { Stack("carrot_seed", 5) }, objectives = new[]
+                {
+                    new ObjectiveDef { kind = ObjectiveKind.Counter, target = "plant", count = 1, text = "Gieo hạt" },
+                    new ObjectiveDef { kind = ObjectiveKind.Counter, target = "water", count = 1, text = "Tưới" },
+                } },
+                new QuestDef { id = "q2", code = "Q2", name = "Màu đầu tiên", requires = new[] { "done_q1" }, objectives = new[]
+                {
+                    new ObjectiveDef { kind = ObjectiveKind.Color, count = 100, text = "Trả màu" },
+                } },
+            };
+        }
+
+        public static ItemStack Stack(string id, int count) { return new ItemStack { id = id, count = count }; }
+
+        public void Give(string id, int count) { Session.Inventory.Add(id, count); }
+
+        public void Sleep(int nights = 1) { for (int i = 0; i < nights; i++) Session.Clock.Sleep(); }
+
+        public BuildingState Build(string id, int x, int y)
+        {
+            Give(id, 1);
+            Session.Buildings.Place(Db.Building(id), x, y);
+            return Session.World.BuildingAt(x, y);
         }
 
         // Ô trống ngay dưới chân người chơi
@@ -66,7 +148,7 @@ namespace Huewood.Tests
 
         public bool Use(string slotId)
         {
-            var slot = Session.Toolbar.First(s => (s.Tool != null ? s.Tool.id : s.Crop.id) == slotId);
+            var slot = Session.Toolbar.First(s => s.Id == slotId);
             return Session.Use(slot, X, Y);
         }
 

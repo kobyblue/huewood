@@ -26,6 +26,11 @@ namespace Huewood.Game
                 { Sound.Coin, Make(0.16f, 980f, 1320f, 0f) },
                 { Sound.Error, Make(0.14f, 220f, 160f, 0f) },
                 { Sound.Sleep, Make(0.70f, 520f, 260f, 0f) },
+                { Sound.Build, Make(0.16f, 300f, 180f, 0.4f) },
+                { Sound.Talk, Make(0.05f, 620f, 560f, 0f) },
+                { Sound.Stamp, Make(0.12f, 140f, 70f, 0.45f) },
+                { Sound.Arrow, Make(0.14f, 1200f, 500f, 0.5f) },
+                { Sound.Quest, Make(0.45f, 660f, 1320f, 0f) },
             };
         }
 

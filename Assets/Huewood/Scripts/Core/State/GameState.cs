@@ -18,6 +18,9 @@ namespace Huewood.Core
         public ShopState shop = new ShopState();
         public WorldState world = new WorldState();
         public StoryState story = new StoryState();
+        public List<VillagerState> villagers = new List<VillagerState>();
+        public AnimalState animals = new AnimalState();
+        public string difficulty = GameDatabase.DefaultDifficulty;
     }
 
     [Serializable]
@@ -33,6 +36,9 @@ namespace Huewood.Core
         public float x, y;
         public int energy;
         public bool warnedExhausted;
+        public int energyRemainder;   // phần lẻ của năng lượng đã tiêu, tính bằng phần trăm
+        public List<string> tools = new List<string>();          // nông cụ đã làm thêm, ngoài bộ ban đầu
+        public List<ItemStack> toolUses = new List<ItemStack>(); // số lần đã dùng, tính độ mòn ở mức khó
     }
 
     [Serializable]
@@ -47,6 +53,7 @@ namespace Huewood.Core
     {
         public int money;
         public List<ItemStack> items = new List<ItemStack>();
+        public List<string> recipes = new List<string>();   // công thức đã mở
     }
 
     [Serializable]
@@ -73,6 +80,31 @@ namespace Huewood.Core
         public int colorPoints;
         public int harvested;
         public TileState[] tiles;
+        public List<BuildingState> buildings = new List<BuildingState>();
+        public List<PropState> props = new List<PropState>();
+        public int lastBuildingId;
+    }
+
+    // Công trình đã đặt. (x, y) là ô góc dưới bên trái.
+    [Serializable]
+    public class BuildingState
+    {
+        public int uid;               // bắt đầu từ 1
+        public string id;
+        public int x, y;
+        public int hp;
+        public int nightsLeft;        // còn mấy đêm thì xây xong
+        public List<ItemStack> items = new List<ItemStack>();   // đồ trong rương
+    }
+
+    // Vật của cốt truyện nằm trên bản đồ, ví dụ dấu chân. Xem PropKinds.
+    [Serializable]
+    public class PropState
+    {
+        public string kind;
+        public int number;            // 1, 2, 3... khi có nhiều cái cùng loại
+        public int x, y;
+        public bool seen;
     }
 
     [Serializable]
@@ -87,5 +119,25 @@ namespace Huewood.Core
     {
         // Các mốc đã qua, ví dụ StoryFlags.IntroSeen
         public List<string> flags = new List<string>();
+        public List<ItemStack> counters = new List<ItemStack>();  // xem StoryCounters
+        public int busyDay;           // ngày gần nhất người chơi có làm việc
+    }
+
+    [Serializable]
+    public class VillagerState
+    {
+        public string id;
+        public int homeId;            // uid căn nhà, 0 = chưa có nhà
+        public int homeDay;           // ngày dọn vào
+        public int skillUses;         // số lần đã dùng kỹ năng chủ động hôm nay
+        public bool hunting;          // đang đi săn, sáng mai mang đồ về
+    }
+
+    [Serializable]
+    public class AnimalState
+    {
+        public int nextRaidDay;       // thú phá ruộng trong đêm của ngày này, 0 = chưa hẹn
+        public List<string> raiders = new List<string>();
+        public List<ItemStack> huntedToday = new List<ItemStack>();
     }
 }

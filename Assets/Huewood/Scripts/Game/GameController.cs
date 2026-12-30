@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Huewood.Core;
 using UnityEngine;
 
@@ -8,7 +9,8 @@ namespace Huewood.Game
     // Vòng lặp chính: đọc điều khiển, gọi luật chơi, cập nhật hình và giao diện
     public class GameController : MonoBehaviour
     {
-        const float RepeatDelay = 0.24f;
+        const float RepeatDelay = 0.24f, BowDelay = 0.55f, SceneGap = 0.5f;
+        const string HelpSeen = "help_seen";
 
         public GameSession Session { get; private set; }
         public GameUi Ui { get; private set; }
@@ -21,13 +23,20 @@ namespace Huewood.Game
         PlayerInput input;
         CameraRig cameraRig;
         WorldView world;
+        Interactions interactions;
 
         Facing facing;
         int targetX, targetY;
-        float nextUse;
+        float nextUse, nextScene;
         bool needRelease;        // sau khi bị báo lỗi phải thả nút ra rồi bấm lại
         Vector3 lastMouse;
         float mouseActiveUntil;
+        string heldId;           // món đang cầm, để giữ đúng ô khi thanh công cụ thay đổi
+        int heldCount;
+
+        // Hai việc cần chọn một ô trên bản đồ, mỗi lúc chỉ có một. null = không làm.
+        BuildingState moving;
+        VillagerDef asking;
 
         public void Init(ContentCatalog content)
         {
@@ -37,19 +46,26 @@ namespace Huewood.Game
             sounds = new SoundPlayer(gameObject);
             input = new PlayerInput();
             cameraRig = new CameraRig(art.White);
+            interactions = new Interactions(this);
             Ui = new GameUi(this, art);
+            GameSettings.Apply();
 
-            Begin(saves.Load(db) ?? NewState());
+            Begin(saves.Load(db) ?? NewState(GameDatabase.DefaultDifficulty));
             Ui.Open(new TitlePanel());
         }
 
-        GameState NewState() { return GameSession.NewGame(db, System.Environment.TickCount); }
+        // Đã qua đoạn mở đầu. Trước đó thì chưa có gì để lưu.
+        public bool HasStarted { get { return Session.Story.Has(StoryFlags.IntroSeen); } }
+
+        GameState NewState(string difficulty) { return GameSession.NewGame(db, System.Environment.TickCount, difficulty); }
 
         void Begin(GameState state)
         {
             if (world != null) world.Destroy();
             Session = new GameSession(db, state);
             world = new WorldView(Session, art);
+            Ui.Hud.Clear();
+            StopChoosing();
 
             Session.Events.Subscribe<MessageShown>(e => Ui.Hud.ShowMessage(e.Text));
             Session.Events.Subscribe<SoundPlayed>(e =>
@@ -63,11 +79,13 @@ namespace Huewood.Game
                 Ui.Hud.ShowMessage(e.Message);
                 needRelease = true;
                 facing = Facing.Down;
+                StopChoosing();
                 Save();
             });
 
             facing = Facing.Down;
             SelectedSlot = 0;
+            heldId = null;
             cameraRig.Follow(Session, true);
         }
 
@@ -77,23 +95,41 @@ namespace Huewood.Game
             float dt = Mathf.Min(Time.deltaTime, 0.05f);
             bool walking = false;
 
-            if (input.Cancel) Ui.Cancel();
-            else if (!Ui.IsOpen)
+            if (Ui.IsOpen)
             {
-                walking = Walk(dt);
-                SelectedSlot = input.ChooseSlot(SelectedSlot, Session.Toolbar.Count);
-                UpdateTarget();
-                UseTarget();
-                if (input.Interact) Interact();
-                Session.Clock.Tick(dt);
+                if (input.Cancel) Ui.Cancel();
+                else Ui.Current.Update(this, input, dt);
             }
-            else if (input.Interact && Ui.Current is ShopPanel) Ui.Close();
+            else if (input.Cancel && IsChoosing) StopChoosing();
+            else if (input.Cancel) Ui.Cancel();
+            else if (input.Bag) Open(new BagPanel());
+            else if (input.Craft) Open(new CraftPanel());
+            else if (input.Quests) Open(new QuestPanel());
+            else walking = Play(dt);
 
-            world.SetTarget(targetX, targetY, !Ui.IsOpen);
+            KeepSlot();
+            ShowTarget();
             world.Update(dt, facing, walking);
             cameraRig.Follow(Session, false);
             cameraRig.UpdateDaylight(Session.Clock.Hour);
-            ShowEndingWhenReady();
+            if (!Ui.IsOpen || !Ui.Current.HoldsMessages) Ui.Hud.Tick(dt);
+        }
+
+        // Một khung hình khi không có bảng nào mở. Trả về true nếu đang đi.
+        bool Play(float dt)
+        {
+            bool walking = Walk(dt);
+            SelectedSlot = input.ChooseSlot(SelectedSlot, Session.Toolbar.Count);
+            UpdateTarget();
+            UseTarget();
+            if (input.Interact && !IsChoosing && !Ui.IsOpen)
+            {
+                var option = interactions.Find(targetX, targetY);
+                if (option != null) option.Do();
+            }
+            Session.Tick(dt);
+            PlayStory();
+            return walking;
         }
 
         void OnGUI() { if (Ui != null) Ui.Draw(); }
@@ -111,6 +147,10 @@ namespace Huewood.Game
             return true;
         }
 
+        bool AimingWithMouse { get { return Time.time < mouseActiveUntil; } }
+
+        Vector3 MouseOnMap { get { return cameraRig.Camera.ScreenToWorldPoint(input.MousePosition); } }
+
         // Ô được khoanh: ô dưới con trỏ nếu trong tầm với, nếu không thì ô trước mặt
         void UpdateTarget()
         {
@@ -120,62 +160,170 @@ namespace Huewood.Game
 
             targetX = Session.Player.TileX + (facing == Facing.Right ? 1 : facing == Facing.Left ? -1 : 0);
             targetY = Session.Player.TileY + (facing == Facing.Up ? 1 : facing == Facing.Down ? -1 : 0);
-            if (Time.time >= mouseActiveUntil) return;
+            if (!AimingWithMouse) return;
 
-            var point = cameraRig.Camera.ScreenToWorldPoint(mouse);
+            var point = MouseOnMap;
             int mx = Mathf.FloorToInt(point.x), my = Mathf.FloorToInt(point.y);
             if (Session.Player.InReach(mx, my)) { targetX = mx; targetY = my; }
         }
 
+        ToolbarSlot Held { get { return Session.Toolbar[Mathf.Clamp(SelectedSlot, 0, Session.Toolbar.Count - 1)]; } }
+
+        BuildingDef HeldBuilding { get { return Held.Item == null ? null : db.Building(Held.Item.id); } }
+
         void UseTarget()
         {
-            bool mouse = input.UseMouse && !Ui.Hud.IsOverToolbar(input.MousePosition);
+            bool mouse = input.UseMouse && !Ui.Hud.IsOverHud(input.MousePosition);
             if (!mouse && !input.UseKey) { needRelease = false; nextUse = 0f; return; }
             if (needRelease || Time.time < nextUse) return;
+            if (IsChoosing) { Choose(); return; }
+            if (Held.Item != null && Held.Item.isBow) { Shoot(mouse); return; }
 
             var tile = Session.World.Tile(targetX, targetY);
-            if (tile != null && tile.node == Landmarks.Cat) Open(new ShopPanel());
+            var building = Session.World.BuildingAt(targetX, targetY);
+            if (tile != null && tile.node == Landmarks.Cat) interactions.TalkToCat();
             else if (tile != null && tile.node == Landmarks.MotherTree) Open(new SleepPanel());
-            else if (Session.Use(Session.Toolbar[SelectedSlot], targetX, targetY)) nextUse = Time.time + RepeatDelay;
+            else if (building != null)
+            {
+                // Đang giữ chuột để đặt cả dãy hàng rào thì đi qua ô đã đặt, không mở bảng
+                if (HeldBuilding == null) interactions.Find(targetX, targetY).Do();
+            }
+            else if (Session.Use(Held, targetX, targetY)) nextUse = Time.time + RepeatDelay;
         }
 
-        void Interact()
+        void Shoot(bool mouse)
         {
-            if (Session.Player.NearCat) Open(new ShopPanel());
-            else if (Session.Player.NearMotherTree) Open(new SleepPanel());
-            else Session.Farming.Harvest(targetX, targetY);
+            float dx = facing == Facing.Right ? 1f : facing == Facing.Left ? -1f : 0f, dy = facing == Facing.Up ? 1f : facing == Facing.Down ? -1f : 0f;
+            if (mouse || AimingWithMouse)
+            {
+                dx = MouseOnMap.x - Session.Player.X;
+                dy = MouseOnMap.y - Session.Player.Y - 0.3f;
+            }
+            if (Session.Animals.Shoot(dx, dy)) nextUse = Time.time + BowDelay;
         }
 
-        void Open(GamePanel panel)
+        // Làm ra hay dùng hết một món thì các ô dồn lại, nên tìm lại đúng món đang cầm
+        void KeepSlot()
+        {
+            var bar = Session.Toolbar;
+            if (bar.Count != heldCount || SelectedSlot >= bar.Count)
+            {
+                int found = -1;
+                for (int i = 0; i < bar.Count; i++) if (bar[i].Id == heldId) found = i;
+                if (heldId != null && found != SelectedSlot)
+                {
+                    SelectedSlot = Mathf.Max(0, found);
+                    if (found < 0) needRelease = true;
+                }
+                heldCount = bar.Count;
+            }
+            heldId = bar[SelectedSlot].Id;
+        }
+
+        // ---------- Chọn ô để dời công trình hoặc dùng kỹ năng ----------
+
+        bool IsChoosing { get { return moving != null || asking != null; } }
+
+        void StopChoosing() { moving = null; asking = null; }
+
+        public void StartMoving(BuildingState building)
+        {
+            StopChoosing();
+            moving = building;
+            Ui.Close();
+        }
+
+        public void AskForSkill(VillagerDef who)
+        {
+            StopChoosing();
+            if (who.active == ActiveSkill.GrowCrops) asking = who;
+            else Session.Villagers.UseSkill(who.id, targetX, targetY);
+            Ui.Close();
+        }
+
+        void Choose()
+        {
+            needRelease = true;
+            int x = targetX, y = targetY;
+            if (moving != null) Session.Buildings.Origin(Session.Buildings.Def(moving), targetX, targetY, out x, out y);
+            if (moving != null ? Session.Buildings.Move(moving, x, y) : Session.Villagers.UseSkill(asking.id, x, y)) StopChoosing();
+        }
+
+        void ShowTarget()
+        {
+            var ghost = moving != null ? Session.Buildings.Def(moving) : HeldBuilding;
+            if (Ui.IsOpen || ghost == null) world.HideGhost();
+            else
+            {
+                int x, y;
+                Session.Buildings.Origin(ghost, targetX, targetY, out x, out y);
+                world.ShowGhost(ghost, x, y, Session.Buildings.WhyNot(ghost, x, y, moving) == null);
+            }
+            world.SetTarget(targetX, targetY, !Ui.IsOpen && ghost == null, asking != null ? 3 : 1);
+        }
+
+        // ---------- Cốt truyện ----------
+
+        // Tự diễn cảnh tới lượt. Đợi màu lan hết ra đã, để người chơi thấy được khu rừng đổi màu.
+        void PlayStory()
+        {
+            if (Ui.IsOpen || IsChoosing || Time.time < nextScene || !world.ColorSettled) return;
+            var scene = Session.Director.NextScene();
+            if (scene != null) { Open(new DialoguePanel(Session.Director.Play(scene.Id))); return; }
+            if (!Session.Story.Has(HelpSeen))
+            {
+                Session.Story.Set(HelpSeen);
+                Open(new HelpPanel());
+                return;
+            }
+            var hint = Ui.Hud.HasHint ? null : Session.Director.NextHint();
+            if (hint != null) Ui.Hud.ShowHint(ReadAll(Session.Director.Play(hint.Id)));
+        }
+
+        static string ReadAll(DialogueRunner run)
+        {
+            var lines = new List<string>();
+            for (; !run.Done; run.Next()) lines.Add(run.Text);
+            return string.Join(" ", lines);
+        }
+
+        // ---------- Giao diện gọi tới đây ----------
+
+        // Dòng chữ phía trên thanh công cụ
+        public string ActionText
+        {
+            get
+            {
+                if (moving != null) return "Chọn chỗ mới rồi bấm chuột hoặc phím cách. Esc để thôi.";
+                if (asking != null) return "Chọn khoảng ruộng cần giúp. Esc để thôi.";
+                var option = interactions.Find(targetX, targetY);
+                if (option != null) return option.Text;
+                return Held.Universal ? "Nông cụ vạn năng" : Held.Tool != null ? Held.Tool.name : Held.Crop != null ? db.Item(Held.Crop.seedItemId).name : Held.Item.name;
+            }
+        }
+
+        public IEnumerable<Vector2> StorySpots() { return interactions.StorySpots(); }
+
+        public Vector2 ToScreen(float x, float y) { return cameraRig.Camera.WorldToScreenPoint(new Vector3(x, y, 0f)); }
+
+        public void Open(GamePanel panel)
         {
             needRelease = true;
             Ui.Open(panel);
         }
 
-        // Đợi màu lan hết ra rồi mới hiện lời kết
-        void ShowEndingWhenReady()
-        {
-            if (Ui.IsOpen || Session.Color.Progress < 1f || !world.ColorSettled || Session.Story.Has(StoryFlags.FirstForestEndingSeen)) return;
-            Session.Story.Set(StoryFlags.FirstForestEndingSeen);
-            Open(new EndingPanel());
-        }
-
-        // ---------- Các bảng gọi tới đây ----------
-
         // Bảng vừa đóng: phải thả nút chuột ra rồi mới dùng nông cụ tiếp
-        public void OnPanelClosed() { needRelease = true; }
-
-        public void LeaveTitle()
+        public void OnPanelClosed()
         {
-            if (Session.Story.Has(StoryFlags.IntroSeen)) Ui.Close();
-            else Ui.Open(new IntroPanel());
+            needRelease = true;
+            nextScene = Time.time + SceneGap;
         }
 
-        public void FinishIntro()
+        public void FinishPrologue()
         {
-            Session.Story.Set(StoryFlags.IntroSeen);
             Ui.Close();
             cameraRig.PanFromTree(Session.World.Region);
+            Save();
         }
 
         public void Sleep()
@@ -184,11 +332,10 @@ namespace Huewood.Game
             Session.Clock.Sleep();
         }
 
-        public void StartNewGame()
+        public void StartNewGame(string difficulty)
         {
-            Begin(NewState());
-            Save();
-            Ui.Open(new IntroPanel());
+            Begin(NewState(difficulty));
+            Ui.Open(new ProloguePanel(Session));
         }
 
         public void SaveAndQuit()
@@ -201,6 +348,7 @@ namespace Huewood.Game
 #endif
         }
 
-        void Save() { if (Session != null) saves.Save(Session.State); }
+        // Chưa qua đoạn mở đầu thì không lưu, để bản lưu cũ còn nguyên tới lúc lượt chơi mới thật sự bắt đầu
+        public void Save() { if (Session != null && HasStarted) saves.Save(Session.State); }
     }
 }

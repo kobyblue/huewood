@@ -10,7 +10,6 @@ namespace Huewood.Core
         public int startMoney;
 
         public int maxEnergy;
-        public int faintMoneyPercent;
 
         public float dayStartHour;
         public float dayEndHour;
@@ -22,5 +21,13 @@ namespace Huewood.Core
         // Bán quá fullPriceLimit món cùng loại trong ngày thì chỉ còn overLimitPercent % giá
         public int fullPriceLimit;
         public int overLimitPercent;
+
+        // Túi và rương: mỗi ô chứa tối đa stackSize món cùng loại
+        public int bagSlots = 12;
+        public int chestSlots = 24;
+        public int stackSize = 99;
+
+        public int blessingEnergy = 10;   // Phước lành: năng lượng thêm mỗi sáng
+        public int bowEnergy = 2;
     }
 }

@@ -19,4 +19,5 @@ MonoBehaviour:
     order: 100
     buyPrice: 10
     sellPrice: 0
+    description: "Gieo l\u00ean \u0111\u1ea5t \u0111\u00e3 cu\u1ed1c r\u1ed3i t\u01b0\u1edbi m\u1ed7i ng\u00e0y."
   icon: {fileID: 0}

@@ -19,4 +19,5 @@ MonoBehaviour:
     order: 201
     buyPrice: 0
     sellPrice: 3
+    description: "\u0110\u1eadp \u0111\u00e1 m\u00e0 c\u00f3. C\u1ee9 3 ng\u00e0y r\u1eebng l\u1ea1i c\u00f3 th\u00eam \u0111\u00e1."
   icon: {fileID: 0}

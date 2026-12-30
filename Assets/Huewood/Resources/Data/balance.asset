@@ -16,7 +16,6 @@ MonoBehaviour:
     startRegionId: "first_forest"
     startMoney: 200
     maxEnergy: 100
-    faintMoneyPercent: 5
     dayStartHour: 6
     dayEndHour: 24
     realMinutesPerDay: 15
@@ -24,3 +23,8 @@ MonoBehaviour:
     tiredSpeed: 2.1
     fullPriceLimit: 20
     overLimitPercent: 70
+    bagSlots: 12
+    chestSlots: 24
+    stackSize: 99
+    blessingEnergy: 10
+    bowEnergy: 2

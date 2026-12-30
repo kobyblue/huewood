@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0046f470930fbcacf6a2c2cd1f75171d, type: 3}
+  m_Name: c1_5
+  m_EditorClassIdentifier: 
+  def:
+    id: "c1_5"
+    code: "C1-5"
+    name: "D\u1ea5u ch\u00e2n \u1edf b\u00eca r\u1eebng"
+    order: 5
+    side: 0
+    needsRaids: 0
+    lastObjectiveIsEnough: 1
+    requires:
+    - "boot_tracks"
+    objectives:
+    - kind: 0
+      target: "inspect_boot_track"
+      count: 3
+      text: "Xem d\u1ea5u ch\u00e2n l\u1ea1"
+    - kind: 0
+      target: "craft_stone_axe"
+      count: 1
+      text: "L\u00e0m r\u00ecu \u0111\u00e1"
+    - kind: 0
+      target: "clear_deep_tree"
+      count: 1
+      text: "Ch\u1eb7t m\u1ed9t l\u00f9m r\u1eebng r\u1eadm"
+    - kind: 1
+      target: "finn_rescued"
+      count: 1
+      text: "Mang 5 g\u1ed7 t\u1edbi ch\u1ed7 chi\u1ebfc b\u1eaby"
+    rewards: []
+    rewardText: "M\u1ed9t ng\u01b0\u1eddi b\u1ea1n m\u1edbi"

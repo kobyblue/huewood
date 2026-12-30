@@ -1,0 +1,31 @@
+# Câu nhắc của mèo trong Chương 1. Chỉ hiện một lần, không dừng game.
+
+=== nhac_dem_dau
+hint: yes
+when: first_night
+Mèo: 21 giờ rồi. Ở đây giờ này người ta đi ngủ, không phải đi về.
+
+=== nhac_dau_chan_thu
+hint: yes
+when: beast_tracks_seen
+Mèo: Ngày mai có khách không mời. Rào ruộng lại, gỗ là đủ cho thỏ với hươu.
+
+=== nhac_mat_cay
+hint: yes
+when: crops_eaten
+Mèo: Mất vài cây thôi. Đất còn, hạt giống ta còn đầy.
+
+=== nhac_ngat
+hint: yes
+when: fainted
+Mèo: Ta kéo bạn về đấy. Bạn nặng hơn bạn nghĩ.
+
+=== nhac_nghi_ngoi
+hint: yes
+when: idle_day
+Mèo: Hôm nay bạn chẳng làm gì cả. Tốt.
+
+=== nhac_da_moc
+hint: yes
+when: rocks_regrown
+Mèo: Đất ở đây lâu lâu lại đẩy vài tảng đá lên. Đừng hỏi ta, ta chỉ bán hàng.

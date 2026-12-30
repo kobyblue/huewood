@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 32dadf41da63ea48f6a53d782ebb0e0c, type: 3}
+  m_Name: willow
+  m_EditorClassIdentifier: 
+  def:
+    id: "willow"
+    name: "Willow"
+    title: "Elf, Druid"
+    order: 0
+    passive: 1
+    passiveAmount: 20
+    passiveText: "Rain Song: t\u1ef1 t\u01b0\u1edbi 20 \u00f4 m\u1ed7i s\u00e1ng."
+    active: 1
+    usesPerDay: 1
+    activeName: "Green Touch"
+    activeText: "9 \u00f4 c\u00e2y l\u1edbn th\u00eam 1 ng\u00e0y."
+    huntRewards: []
+    morningLine: "\u0110\u1ea5t h\u00f4m nay \u1ea9m v\u1eeba \u0111\u1ee7."
+    dayLine: "C\u00e2y l\u1edbn ch\u1eadm c\u0169ng l\u00e0 l\u1edbn."
+    waitX: -3
+    waitY: -1
+    hairColor: "E9E3C4"
+    skinColor: "F6DCC0"
+    clothColor: "6FA75B"
+    accentColor: "3F7A4A"
+    pointedEars: 1
+    wolfEars: 0
+  sprite: {fileID: 0}

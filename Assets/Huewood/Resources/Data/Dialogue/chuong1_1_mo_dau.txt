@@ -1,0 +1,76 @@
+# Mở đầu: 21 giờ. Các cảnh ở đây do Prologue.cs gọi theo tên.
+# Cách viết file hội thoại: xem README, mục "Viết hội thoại".
+
+# ---------- Cảnh 1.1: Văn phòng, 20 giờ 45 ----------
+
+=== mo_dau_van_phong
+Đồng nghiệp: Chưa về à? Tôi về trước nhé.
+Bạn: Còn mấy tờ nữa thôi.
+Đồng nghiệp: Hôm qua bạn cũng nói vậy.
+
+=== mo_dau_to_1
+Dẫn truyện: Cộp.
+
+=== mo_dau_to_3
+Dẫn truyện: Cộp. Bạn không còn đọc xem mình đang đóng dấu lên cái gì.
+
+=== mo_dau_to_5
+Dẫn truyện: Cộp. Hết. Ngày mai sẽ có một chồng y như vậy.
+
+=== mo_dau_tat_den
+Dẫn truyện: 21 giờ. Bạn là người cuối cùng rời khỏi tầng này.
+
+# ---------- Cảnh 1.2: Con đường, 21 giờ ----------
+
+=== mo_dau_con_duong
+Đứa trẻ: Mèo ơi! Chờ với!
+Dẫn truyện: Đứa trẻ chạy theo con mèo ra giữa đường. Phía cuối phố, đèn một chiếc xe tải đang lớn dần.
+Dẫn truyện: Chỉ có bạn đứng đủ gần.
+? Lao ra
+    > set saved_child
+? Đứng yên
+    > set stood_still
+
+# ---------- Cảnh 1.3A: Cứu đứa trẻ ----------
+
+=== mo_dau_cuu
+Dẫn truyện: Bạn đẩy được đứa trẻ sang bên kia vạch kẻ đường.
+Đứa trẻ: Cô chú ơi? Cô chú ơi, dậy đi mà...
+Giọng nói: Đứa trẻ không sao. Con có thể thôi lo rồi.
+? Vậy thì tốt.
+    Giọng nói: Đến lúc này con vẫn hỏi về người khác trước.
+? Mai tôi còn phải nộp báo cáo.
+    Giọng nói: Không còn báo cáo nào nữa đâu.
+Giọng nói: Cả đời con sống theo giờ của người khác. Ta cho con một buổi sáng của riêng con.
+Giọng nói: Có một con mèo sẽ chỉ đường. Tính nó hơi khó chịu, con bỏ qua cho nó.
+Hệ thống: Nhận Phước lành: hồi thêm 10 năng lượng mỗi sáng.
+
+# ---------- Cảnh 1.3B: Không cứu ----------
+
+=== mo_dau_khong_cuu
+Dẫn truyện: Bạn đã không nhúc nhích. Chân bạn không nghe lời, hoặc bạn đã không bảo nó.
+
+=== mo_dau_ngay_1
+Dẫn truyện: Hôm sau bạn vẫn đi làm. Không ai hỏi gì.
+Đồng nghiệp: Chào buổi sáng. Hôm nay lại nhiều giấy nhỉ.
+Dẫn truyện: Trên bàn có một dấu chân mèo. Màu cam. Lau không đi.
+
+=== mo_dau_ngay_2
+Đồng nghiệp không mặt: Chào buổi sáng. Hôm nay lại nhiều giấy nhỉ.
+Bạn: Mặt bạn...
+Đồng nghiệp không mặt: Hôm nay lại nhiều giấy nhỉ.
+
+=== mo_dau_dong_ho
+Dẫn truyện: Đồng hồ chạy tới 21 giờ rồi dừng. Bạn đợi rất lâu, kim vẫn không nhích.
+
+=== mo_dau_ngay_3
+Dẫn truyện: Văn phòng trống.
+
+=== mo_dau_chiec_giay
+Dẫn truyện: Con mèo ngồi ở đúng đoạn đường đó, như đã đợi từ hôm ấy.
+Dẫn truyện: Cạnh vỉa hè có một chiếc giày nhỏ.
+Bạn: Tôi đã có thể...
+Mèo: Ta biết.
+Mèo: Ta không tới để tha thứ hay trách bạn. Ta tới dẫn đường. Cầm lấy nó rồi đi.
+Hệ thống: Nhận Chiếc giày nhỏ.
+> give small_shoe

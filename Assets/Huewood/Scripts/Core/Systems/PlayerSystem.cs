@@ -36,9 +36,16 @@ namespace Huewood.Core
 
         public bool CanStand(float x, float y)
         {
-            const float halfW = 0.28f, halfH = 0.18f;
             return !world.IsBlocked(Floor(x - halfW), Floor(y - halfH)) && !world.IsBlocked(Floor(x + halfW), Floor(y - halfH))
                 && !world.IsBlocked(Floor(x - halfW), Floor(y + halfH)) && !world.IsBlocked(Floor(x + halfW), Floor(y + halfH));
+        }
+
+        const float halfW = 0.28f, halfH = 0.18f;
+
+        // Người chơi có đang đứng lấn vào ô này không
+        public bool Touches(int x, int y)
+        {
+            return state.x + halfW > x && state.x - halfW < x + 1 && state.y + halfH > y && state.y - halfH < y + 1;
         }
 
         public bool InReach(int x, int y) { return Math.Abs(x - TileX) <= 1 && Math.Abs(y - TileY) <= 1; }
@@ -46,7 +53,7 @@ namespace Huewood.Core
         public bool NearCat { get { return Near(world.Region.catX + 0.5f, world.Region.catY + 0.5f, 1.8f); } }
         public bool NearMotherTree { get { return Near(world.Region.treeX + 0.5f, world.Region.treeY + 0.3f, 2.5f); } }
 
-        bool Near(float x, float y, float radius)
+        public bool Near(float x, float y, float radius)
         {
             float dx = state.x - x, dy = state.y - y;
             return dx * dx + dy * dy <= radius * radius;

@@ -38,7 +38,7 @@ namespace Huewood.Game
 
     // Toàn bộ hình tạm được vẽ bằng code.
     // Khi có hình thật, thay từng hình trong ArtLibrary.cs.
-    public static class PixelArt
+    public static partial class PixelArt
     {
         const uint Outline = 0xFF3A2A35;
 
@@ -398,7 +398,9 @@ namespace Huewood.Game
         }
 
         // dir: 0 xuống, 1 lên, 2 ngang (nhìn sang phải). frame: 0 đứng, 1 và 2 bước chân
-        public static Img Player(int dir, int frame)
+        public static Img Player(int dir, int frame) { return WithOutline(Body(dir, frame)); }
+
+        static Img Body(int dir, int frame)
         {
             string[] body;
             if (dir == 0) body = new[]
@@ -434,7 +436,7 @@ namespace Huewood.Game
             for (int i = 0; i < legs.Length; i++) legs[i] = legs[i].Replace('b', 'x');
             var all = new string[body.Length + legs.Length];
             body.CopyTo(all, 0); legs.CopyTo(all, body.Length);
-            return WithOutline(Art(all));
+            return Art(all);
         }
 
         // ---------- Tiện ích ----------

@@ -1,6 +1,6 @@
 namespace Huewood.Core
 {
-    public enum Sound { Hoe, Water, Chop, Plant, Harvest, Coin, Error, Sleep }
+    public enum Sound { Hoe, Water, Chop, Plant, Harvest, Coin, Error, Sleep, Build, Talk, Stamp, Arrow, Quest }
 
     // Sang ngày mới. Hệ thống nào có việc làm qua đêm thì nghe tin này.
     public struct DayStarted { public int Day; public string Message; }
@@ -10,6 +10,23 @@ namespace Huewood.Core
     public struct CropHarvested { public CropDef Crop; public int Amount; }
 
     public struct ItemAdded { public ItemDef Item; public int Amount; }
+
+    // Túi đồ vừa đổi, dù thêm hay bớt
+    public struct InventoryChanged { }
+
+    // Cốt truyện vừa qua một mốc mới
+    public struct FlagSet { public string Flag; }
+
+    public struct CounterChanged { public string Key; public int Amount; }
+
+    // Công trình vừa đặt, dời, cất, hỏng hoặc xây xong
+    public struct BuildingsChanged { }
+
+    public struct PropsChanged { }
+
+    public struct Fainted { }
+
+    public struct DifficultyChanged { public DifficultyDef Difficulty; }
 
     // Vùng vừa có lại toàn bộ màu
     public struct RegionRestored { public RegionDef Region; }

@@ -1,6 +1,6 @@
 # Huewood (Khu Rừng Vô Sắc)
 
-Base code cho game nông trại 2D, Unity 2022.3 LTS, C#. Chơi được trọn vòng của bản chơi thử: trồng trọt, khai thác, cửa hàng của mèo, ngày đêm, hồi sinh màu, lưu game.
+Base code cho game nông trại 2D, Unity 2022.3 LTS, C#. Chơi được từ đoạn mở đầu 21 giờ tới hết Chương 1: trồng trọt, chế tạo, xây dựng, thú rừng, nhiệm vụ, Willow và Finn dọn vào làng.
 
 ## Mở project
 
@@ -12,16 +12,28 @@ Nếu scene chưa mở: menu **Huewood > Mở scene Main**. Nếu scene bị l�
 
 Lần đầu mở, Unity tạo thêm file `.meta` và `ProjectSettings`. Hãy commit chúng lên Git cùng với code.
 
+## Phím
+
+| Phím | Việc |
+|---|---|
+| WASD, mũi tên | Đi lại |
+| 1 đến 9, lăn chuột | Chọn nông cụ, hạt giống, công trình |
+| Chuột trái, phím cách | Dùng lên ô được khoanh |
+| E | Nói chuyện, xem, mở rương, ngủ |
+| I hoặc Tab, C, J | Túi đồ, chế tạo, sổ nhiệm vụ |
+| Esc | Tạm dừng, hoặc thôi dời công trình |
+
 ## Cấu trúc
 
 ```
 Assets/Huewood/
   Art/                  hình thật bạn thêm vào
   Resources/Data/       dữ liệu game, mỗi món một file (ScriptableObject)
+    Dialogue/           lời thoại, file .txt
   Scenes/Main.unity
   Scripts/
     Core/               luật chơi, không dùng Unity
-      Content/          khuôn dữ liệu: vật phẩm, nông sản, nông cụ, tài nguyên, vùng, các con số chung
+      Content/          khuôn dữ liệu: vật phẩm, công thức, công trình, dân làng, thú, nhiệm vụ, độ khó...
       State/            dữ liệu được lưu
       Events/           kênh báo tin giữa các hệ thống
       Systems/          mỗi hệ thống một file
@@ -46,7 +58,7 @@ Ba quy tắc giữ code gọn khi game lớn lên:
 2. Trong `Resources/Data/Crops`, tạo file bằng **Create > Huewood > Nông sản**, điền `seedItemId` và `produceItemId` là id của hai file trên.
 3. Chạy **Huewood > Kiểm tra dữ liệu**. Cây mới tự có trên thanh công cụ và trong cửa hàng.
 
-**Thay hình tạm bằng hình thật:** chép hình vào `Assets/Huewood/Art`, rồi kéo vào ô `icon`, `stages` hoặc `variants` của file dữ liệu. Bản xám được tính tự động. Riêng nhân vật, mèo, Cây Mẹ, cỏ, hoa và đất thì thay trong `Game/Art/ArtLibrary.cs`.
+**Thay hình tạm bằng hình thật:** chép hình vào `Assets/Huewood/Art`, rồi kéo vào ô `icon`, `stages` hoặc `variants` của file dữ liệu. Bản xám được tính tự động. Công trình, dân làng và thú thì kéo vào ô `sprite`. Riêng nhân vật chính, mèo, Cây Mẹ, cỏ, hoa, đất và đoạn mở đầu thì thay trong `Game/Art/ArtLibrary.cs` và `ProloguePanel.cs`.
 
 **Thêm một bảng giao diện:** tạo lớp kế thừa `GamePanel` trong `Game/UI/Panels`, rồi gọi `Ui.Open(new BangCuaBan())`.
 
@@ -58,20 +70,49 @@ Ba quy tắc giữ code gọn khi game lớn lên:
 
 **Đổi cấu trúc bản lưu:** thêm trường mới thì không cần làm gì. Đổi tên hoặc đổi ý nghĩa trường cũ thì tăng `GameState.CurrentVersion` và viết bước nâng cấp trong `SaveUpgrader`.
 
-## Chương 1 nối vào đâu
+## Viết hội thoại
 
-Các mã theo file `Danh sach chuc nang.xlsx`. Những phần này **chưa làm**.
+Lời thoại nằm trong `Resources/Data/Dialogue`, sửa bằng Notepad cũng được. Lưu file dạng UTF-8.
 
-| Chức năng | Chỗ nối |
-|---|---|
-| CT-01, CT-02 Chế tạo, tự mở công thức | Thêm `RecipeDef` và `CraftingSystem`; nghe `ItemAdded` để mở công thức |
-| CT-03, CT-06, CT-07 Rương, xây dựng, hàng rào | Thêm loại vật đặt được vào `TileState` |
-| CT-04 Nâng cấp nông cụ | Đã có `ToolDef.level` và `ResourceNodeDef.requiredLevel`; cần lưu cấp nông cụ của người chơi |
-| SH-07 Độ khó | Mỗi mức một file `balance`, thêm hệ số năng lượng và giá bán |
-| DV-01, DV-02 Thú rừng | `AnimalSystem` nghe `DayStarted` để hẹn ngày và để lại dấu chân |
-| TR-01 đến TR-04 Hội thoại, nhiệm vụ, mở đầu | Dùng `StorySystem` để nhớ lựa chọn; thay `IntroPanel` |
-| DL-01 Willow | Nghe `CropHarvested` lần đầu; Rain Song nghe `DayStarted` |
-| HT-05 Màn hình túi đồ | Một `GamePanel` đọc `Inventory` |
+```
+=== ten_canh                       tên cảnh, không trùng nhau
+when: done_c1_3, !crops_eaten      tự diễn khi đủ điều kiện (! = chưa có)
+Willow: Màu xanh kia là của bạn sao?
+? Tôi mới trồng thử thôi.          lựa chọn
+    Willow: Mới thử mà cây đã chịu lớn.
+? Bạn là ai?
+    Willow: Willow.
+[saved_child] Mèo: Câu này chỉ hiện nếu đã cứu đứa trẻ.
+> meet willow                      lệnh: set <mốc>, give <món> <số>, take <món> <số>, meet <dân làng>
+```
+
+- `talk: cat` thay cho cảnh tự diễn: chỉ diễn khi nói chuyện với mèo. Có thể kèm `when:`.
+- `hint: yes`: câu nhắc nhỏ ở góc màn hình, không dừng game.
+- Người nói tên `Dẫn truyện` và `Hệ thống` thì không hiện hình.
+- Các mốc có sẵn: `open_<nhiệm vụ>`, `done_<nhiệm vụ>`, `met_<dân làng>`, `<dân làng>_home`, `got_<món>`, `made_<công thức>`, `built_<công trình>`, `seen_<cảnh>`, và các mốc trong `StoryFlags`. Điều kiện `item:wood:5` = đang có 5 gỗ.
+
+Viết sai thì game báo tên file và số dòng khi bấm Play, hoặc khi chạy **Huewood > Kiểm tra dữ liệu**.
+
+**Thêm một nhiệm vụ, công thức, công trình, dân làng, con thú:** tạo file bằng menu **Create > Huewood** trong thư mục cùng loại, rồi xem một file có sẵn để điền theo.
+
+## Chương 1 nằm ở đâu
+
+Các mã theo file `Danh sach chuc nang.xlsx`.
+
+| Chức năng | Luật | Giao diện |
+|---|---|---|
+| CT-01, CT-02, CT-04 Chế tạo, mở công thức, nâng cấp nông cụ | `CraftingSystem`, `ToolSystem` | `CraftPanel` |
+| CT-03, CT-06, CT-07, CT-08 Rương, xây dựng, hàng rào, nhà | `BuildingSystem` | `ChestPanel`, `BuildingPanel` |
+| Đá mọc lại, 3 ngày thêm 3 tảng | `RockSystem`, số ở `Regions/first_forest` | |
+| TR-01 Hội thoại | `DialogueParser`, `DialogueRunner` | `DialogueBox`, `DialoguePanel` |
+| TR-02 Nhiệm vụ | `QuestSystem` | `QuestPanel`, `Hud` |
+| TR-03 đến TR-05 Mở đầu, cảnh theo cốt truyện | `Prologue`, `StoryDirector` | `ProloguePanel` |
+| DL-01, DL-02, DL-10 Willow, Finn, kỹ năng | `VillagerSystem` | `VillagerPanel` |
+| DV-01 đến DV-03 Thú rừng, phá ruộng, săn | `AnimalSystem` | `WorldView` |
+| HT-05, HT-08 Túi đồ, màn hình chính, cài đặt | `InventorySystem` | `BagPanel`, `TitlePanel`, `SettingsPanel` |
+| SH-07 Độ khó | `DifficultySystem` | `DifficultyPanel` |
+
+Chưa có hàng rào sắt (CT-07), vì sắt tới Chương 3 mới có.
 
 Giao diện đang vẽ bằng IMGUI và màu đang dùng hai lớp hình xám, màu chồng nhau. GDD định dùng Tilemap và shader. Có thể thay từng phần trong `Game/UI` và `Game/World` mà không động tới `Core`.
 

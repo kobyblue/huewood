@@ -69,6 +69,53 @@ namespace Huewood.Tests
             Assert.IsFalse(SaveUpgrader.Prepare(game.Session.State, game.Db));
         }
 
+        // Bản lưu từ trước khi có đoạn mở đầu thì chưa từng chọn. Coi như đã cứu, để mèo không nhắc tới chiếc giày không có thật.
+        [Test]
+        public void SaveFromBeforeThePrologueCountsAsSaved()
+        {
+            var game = new TestGame();
+            game.Session.State.story.flags.Add(StoryFlags.IntroSeen);
+            SaveUpgrader.Prepare(game.Session.State, game.Db);
+            Assert.IsTrue(game.Session.Story.Has(StoryFlags.SavedChild));
+        }
+
+        [Test]
+        public void ChoosingToStandStillIsKept()
+        {
+            var game = new TestGame();
+            game.Session.State.story.flags.Add(StoryFlags.IntroSeen);
+            game.Session.State.story.flags.Add(StoryFlags.StoodStill);
+            SaveUpgrader.Prepare(game.Session.State, game.Db);
+            Assert.IsFalse(game.Session.Story.Has(StoryFlags.SavedChild));
+        }
+
+        [Test]
+        public void SaveAndLoadKeepChapterOneState()
+        {
+            var game = new TestGame();
+            var s = game.Session;
+            game.Give("wood", 30);
+            var chest = game.Build("chest", 6, 5);
+            s.Buildings.Store(chest, "wood", 12);
+            game.Build("house", 8, 3);
+            s.Villagers.Meet("willow");
+            game.Sleep();
+            s.Villagers.UseSkill("willow", 0, 0);
+            s.SetDifficulty("hard");
+            s.World.AddProp(PropKinds.BootTrack, 2, 3, 3);
+
+            var saves = new SaveService(folder);
+            saves.Save(s.State);
+            var loaded = new TestGame(saves.Load(game.Db)).Session;
+
+            Assert.AreEqual(12, loaded.World.BuildingAt(6, 5).items[0].count);
+            Assert.IsTrue(loaded.Villagers.HasHome("willow"));
+            Assert.AreEqual("hard", loaded.Difficulty.Current.id);
+            Assert.AreEqual(2, loaded.World.PropAt(3, 3).number);
+            Assert.AreEqual(s.State.animals.nextRaidDay, loaded.State.animals.nextRaidDay);
+            Assert.AreEqual(s.State.inventory.recipes, loaded.State.inventory.recipes);
+        }
+
         // Dữ liệu thật trong Resources/Data
         [Test]
         public void RealContentIsValid()
