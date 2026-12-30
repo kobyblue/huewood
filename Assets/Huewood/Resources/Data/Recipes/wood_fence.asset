@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e0ad244e80e36016231c35a85dce6705, type: 3}
+  m_Name: wood_fence
+  m_EditorClassIdentifier: 
+  def:
+    id: "wood_fence"
+    order: 2
+    outputItemId: "wood_fence"
+    outputAmount: 1
+    outputToolId: ""
+    description: "\u0110\u1ed9 b\u1ec1n 50, ch\u1eb7n th\u1ecf v\u00e0 h\u01b0\u01a1u."
+    needsBench: 1
+    money: 0
+    ingredients:
+    - id: "wood"
+      count: 2
+    unlockItemId: "wood"
+    unlockFlag: ""

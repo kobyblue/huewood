@@ -10,10 +10,12 @@ namespace Huewood.Core
         readonly ShopState state;
         readonly GameDatabase db;
         readonly InventorySystem inventory;
+        readonly DifficultySystem difficulty;
         readonly EventBus events;
 
-        public ShopSystem(ShopState state, GameDatabase db, InventorySystem inventory, EventBus events)
+        public ShopSystem(ShopState state, GameDatabase db, InventorySystem inventory, DifficultySystem difficulty, EventBus events)
         {
+            this.difficulty = difficulty;
             this.state = state;
             this.db = db;
             this.inventory = inventory;
@@ -29,6 +31,7 @@ namespace Huewood.Core
         public bool Buy(ItemDef item, int amount)
         {
             if (amount <= 0 || item.buyPrice <= 0) return false;
+            if (!inventory.HasRoom(item.id, amount)) return events.Fail(InventorySystem.FullMessage);
             if (!inventory.TrySpend(item.buyPrice * amount)) return events.Fail("Không đủ tiền.");
             inventory.Add(item.id, amount);
             events.Play(Sound.Coin);
@@ -62,7 +65,9 @@ namespace Huewood.Core
 
         int PriceAfter(ItemDef item, int alreadySold)
         {
-            return alreadySold < db.Balance.fullPriceLimit ? item.sellPrice : item.sellPrice * db.Balance.overLimitPercent / 100;
+            // Làm tròn, để món rẻ như gỗ không mất cả một phần ba giá ở mức khó
+            int price = (item.sellPrice * difficulty.Current.sellPercent + 50) / 100;
+            return alreadySold < db.Balance.fullPriceLimit ? price : price * db.Balance.overLimitPercent / 100;
         }
     }
 }

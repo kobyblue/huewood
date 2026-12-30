@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e0ad244e80e36016231c35a85dce6705, type: 3}
+  m_Name: bench
+  m_EditorClassIdentifier: 
+  def:
+    id: "bench"
+    order: 0
+    outputItemId: "bench"
+    outputAmount: 1
+    outputToolId: ""
+    description: "N\u01a1i l\u00e0m m\u1ecdi m\u00f3n c\u00f2n l\u1ea1i. L\u00e0m \u0111\u01b0\u1ee3c b\u1eb1ng tay."
+    needsBench: 0
+    money: 0
+    ingredients:
+    - id: "wood"
+      count: 10
+    - id: "stone"
+      count: 4
+    unlockItemId: "wood"
+    unlockFlag: ""

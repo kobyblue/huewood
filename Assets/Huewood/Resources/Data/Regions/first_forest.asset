@@ -30,6 +30,8 @@ MonoBehaviour:
     treeChancePerTile: 0.035
     treeChanceMax: 0.42
     rockChance: 0.05
+    rockDays: 3
+    rockAmount: 3
     colorGoal: 40
     colorStartRadius: 2.2
     colorEndRadius: 26

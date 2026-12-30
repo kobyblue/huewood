@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0046f470930fbcacf6a2c2cd1f75171d, type: 3}
+  m_Name: c1_1
+  m_EditorClassIdentifier: 
+  def:
+    id: "c1_1"
+    code: "C1-1"
+    name: "Ng\u01b0\u1eddi m\u1edbi"
+    order: 1
+    side: 0
+    needsRaids: 0
+    lastObjectiveIsEnough: 0
+    requires:
+    - "intro_seen"
+    objectives:
+    - kind: 0
+      target: "talk_cat"
+      count: 1
+      text: "N\u00f3i chuy\u1ec7n v\u1edbi m\u00e8o"
+    - kind: 0
+      target: "plant"
+      count: 5
+      text: "Gieo h\u1ea1t"
+    - kind: 0
+      target: "water"
+      count: 5
+      text: "T\u01b0\u1edbi n\u01b0\u1edbc"
+    rewards:
+    - id: "spring_onion_seed"
+      count: 5
+    rewardText: "5 h\u1ea1t h\u00e0nh l\u00e1"

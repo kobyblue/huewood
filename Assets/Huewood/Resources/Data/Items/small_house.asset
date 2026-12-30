@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3ac1e04bbb67e941df00e75b41cd57ff, type: 3}
+  m_Name: small_house
+  m_EditorClassIdentifier: 
+  def:
+    id: "small_house"
+    name: "Nh\u00e0 nh\u1ecf"
+    category: 3
+    order: 305
+    buyPrice: 0
+    sellPrice: 0
+    description: "Ch\u1ed7 \u1edf cho m\u1ed9t d\u00e2n l\u00e0ng. X\u00e2y xong sau m\u1ed9t \u0111\u00eam."
+    isBow: 0
+    extraBagSlots: 0
+  icon: {fileID: 0}

@@ -1,12 +1,17 @@
+using System;
 using System.Collections.Generic;
 
 namespace Huewood.Core
 {
-    // Một ô trên thanh công cụ: hoặc là nông cụ, hoặc là hạt giống
+    // Một ô trên thanh công cụ: nông cụ, hạt giống, công trình đang cầm, cây cung, hoặc nông cụ vạn năng ở mức dễ
     public class ToolbarSlot
     {
         public ToolDef Tool;
         public CropDef Crop;
+        public ItemDef Item;
+        public bool Universal;
+
+        public string Id { get { return Universal ? "universal" : Tool != null ? Tool.id : Crop != null ? Crop.id : Item.id; } }
     }
 
     // Một lượt chơi: tạo các hệ thống và nối chúng với nhau.
@@ -18,7 +23,10 @@ namespace Huewood.Core
         public readonly EventBus Events = new EventBus();
 
         public readonly ClockSystem Clock;
+        public readonly StorySystem Story;
+        public readonly DifficultySystem Difficulty;
         public readonly InventorySystem Inventory;
+        public readonly ToolSystem Tools;
         public readonly EnergySystem Energy;
         public readonly WorldSystem World;
         public readonly PlayerSystem Player;
@@ -26,36 +34,78 @@ namespace Huewood.Core
         public readonly GatheringSystem Gathering;
         public readonly ColorSystem Color;
         public readonly ShopSystem Shop;
-        public readonly StorySystem Story;
+        public readonly CraftingSystem Crafting;
+        public readonly BuildingSystem Buildings;
+        public readonly VillagerSystem Villagers;
+        public readonly AnimalSystem Animals;
+        public readonly RockSystem Rocks;
+        public readonly QuestSystem Quests;
+        public readonly StoryDirector Director;
 
-        public readonly IReadOnlyList<ToolbarSlot> Toolbar;
+        List<ToolbarSlot> toolbar;
 
+        // Thứ tự tạo cũng là thứ tự nhận tin DayStarted: cây lớn, nhà xong, thú tới, Willow tưới, đá mọc, rồi tới cốt truyện
         public GameSession(GameDatabase db, GameState state)
         {
             Db = db;
             State = state;
+            var rng = new Random();
 
             Clock = new ClockSystem(state.clock, db.Balance, Events);
+            Story = new StorySystem(state.story, Events);
+            Difficulty = new DifficultySystem(state, db, Events);
             Inventory = new InventorySystem(state.inventory, db, Events);
-            Energy = new EnergySystem(state.player, db.Balance, Inventory, Clock, Events);
+            Tools = new ToolSystem(state.player, db, Inventory, Difficulty, Events);
+            Energy = new EnergySystem(state.player, db.Balance, Inventory, Clock, Difficulty, Tools, Story, Events);
             World = new WorldSystem(state.world, db, Events);
             Player = new PlayerSystem(state.player, db.Balance, World, Events);
-            Farming = new FarmingSystem(db, World, Inventory, Energy, Events);
-            Gathering = new GatheringSystem(db, World, Inventory, Energy, Events);
+            Farming = new FarmingSystem(db, World, Inventory, Energy, Story, Events);
+            Gathering = new GatheringSystem(db, World, Inventory, Energy, Story, Events);
             Color = new ColorSystem(World, Events);
-            Shop = new ShopSystem(state.shop, db, Inventory, Events);
-            Story = new StorySystem(state.story);
+            Shop = new ShopSystem(state.shop, db, Inventory, Difficulty, Events);
+            Crafting = new CraftingSystem(state.inventory, db, Inventory, Tools, World, Player, Story, Events);
+            Buildings = new BuildingSystem(db, World, Player, Inventory, Story, Events);
+            Villagers = new VillagerSystem(state, db, World, Farming, Inventory, Player, Story, Events, rng);
+            Animals = new AnimalSystem(state.animals, db, World, Clock, Player, Inventory, Energy, Buildings, Villagers, Difficulty, Story, Events, rng);
+            Rocks = new RockSystem(World, Story, Events, rng);
+            Quests = new QuestSystem(db, Story, World, Villagers, Color, Inventory, Difficulty, Events);
+            Director = new StoryDirector(this);
 
-            var slots = new List<ToolbarSlot>();
-            foreach (var tool in db.Tools) slots.Add(new ToolbarSlot { Tool = tool });
-            foreach (var crop in db.Crops) slots.Add(new ToolbarSlot { Crop = crop });
-            Toolbar = slots;
+            Events.Subscribe<InventoryChanged>(_ => toolbar = null);
+            Events.Subscribe<DifficultyChanged>(_ => toolbar = null);
         }
 
-        public static GameState NewGame(GameDatabase db, int seed)
+        // Nông cụ, hạt giống, rồi tới những thứ đang có trong túi mà cầm lên dùng được
+        public IReadOnlyList<ToolbarSlot> Toolbar
+        {
+            get
+            {
+                if (toolbar != null) return toolbar;
+                toolbar = new List<ToolbarSlot>();
+                if (Difficulty.Current.universalTool) toolbar.Add(new ToolbarSlot { Universal = true });
+                else foreach (var tool in Tools.InHand) toolbar.Add(new ToolbarSlot { Tool = tool });
+                foreach (var crop in Db.Crops) toolbar.Add(new ToolbarSlot { Crop = crop });
+                foreach (var item in Db.Items)
+                    if ((item.isBow || Db.Building(item.id) != null) && Inventory.Count(item.id) > 0) toolbar.Add(new ToolbarSlot { Item = item });
+                return toolbar;
+            }
+        }
+
+        public void SetDifficulty(string id) { Difficulty.Set(id); }
+
+        // Phần chuyển động theo thời gian thật
+        public void Tick(float dt)
+        {
+            Villagers.Tick(dt);
+            Animals.Tick(dt);
+            Clock.Tick(dt);
+            Director.Tick();
+        }
+
+        public static GameState NewGame(GameDatabase db, int seed, string difficulty = GameDatabase.DefaultDifficulty)
         {
             var region = db.Region(db.Balance.startRegionId);
-            var s = new GameState();
+            var s = new GameState { difficulty = difficulty };
             s.clock.minutes = db.Balance.dayStartHour * 60f;
             s.player.energy = db.Balance.maxEnergy;
             s.player.x = region.treeX + 0.5f;
@@ -72,13 +122,35 @@ namespace Huewood.Core
             if (!World.InMap(x, y) || !Player.InReach(x, y)) return false;
             if (Farming.IsRipe(World.Tile(x, y))) return Farming.Harvest(x, y);
             if (slot.Crop != null) return Farming.Plant(slot.Crop, x, y);
+            if (slot.Item != null) return PlaceItem(slot.Item, x, y);
+            return Work(slot.Universal ? ToolFor(x, y) : slot.Tool, x, y);
+        }
 
-            switch (slot.Tool.kind)
+        bool Work(ToolDef tool, int x, int y)
+        {
+            switch (tool.kind)
             {
-                case ToolKind.Hoe: return Farming.Till(slot.Tool, x, y);
-                case ToolKind.WateringCan: return Farming.Water(slot.Tool, x, y);
-                default: return Gathering.Hit(slot.Tool, x, y);
+                case ToolKind.Hoe: return Farming.Till(tool, x, y);
+                case ToolKind.WateringCan: return Farming.Water(tool, x, y);
+                default: return Gathering.Hit(tool, x, y);
             }
+        }
+
+        // Nông cụ vạn năng tự chọn việc hợp với ô đang nhắm
+        ToolDef ToolFor(int x, int y)
+        {
+            var t = World.Tile(x, y);
+            var node = Db.Node(t.node);
+            return Tools.Best(node != null ? node.tool : t.tilled ? ToolKind.WateringCan : ToolKind.Hoe);
+        }
+
+        bool PlaceItem(ItemDef item, int x, int y)
+        {
+            var def = Db.Building(item.id);
+            if (def == null) return false;
+            int originX, originY;
+            Buildings.Origin(def, x, y, out originX, out originY);
+            return Buildings.Place(def, originX, originY);
         }
     }
 }

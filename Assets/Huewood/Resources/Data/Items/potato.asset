@@ -19,4 +19,5 @@ MonoBehaviour:
     order: 2
     buyPrice: 0
     sellPrice: 33
+    description: "N\u00f4ng s\u1ea3n m\u00f9a Xu\u00e2n, m\u1ed7i \u00f4 \u0111\u01b0\u1ee3c 2 c\u1ee7."
   icon: {fileID: 0}

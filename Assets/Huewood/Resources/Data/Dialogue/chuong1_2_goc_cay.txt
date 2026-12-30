@@ -1,0 +1,143 @@
+# Chương 1: Gốc cây
+
+# ---------- Cảnh 1.4: Dưới gốc Cây Mẹ ----------
+
+=== tinh_day
+when: intro_seen
+[saved_child] Mèo: Dậy rồi à. Đứa trẻ hôm đó về tới nhà an toàn. Nó vẫn còn đi tìm ta.
+[!saved_child] Mèo: Tới rồi. Cất chiếc giày cho kỹ. Sẽ có lúc bạn cần tới nó.
+? Đây là đâu?
+    Mèo: Rừng Gốc. Cái cây sau lưng bạn là Cây Mẹ, từ nay là nhà bạn.
+? Mèo biết nói?
+    Mèo: Còn bạn thì biết nghe. Cả hai ta đều đáng ngạc nhiên. Đây là Rừng Gốc, cái cây sau lưng bạn là Cây Mẹ.
+Mèo: Khu rừng này mất màu lâu rồi. Trồng cây đi, mỗi lần thu hoạch là một chút màu trở lại.
+Bạn: Tôi phải xong trước khi nào?
+Mèo: Trước khi nào là sao?
+Bạn: Hạn chót.
+Mèo: Ở đây không có thứ đó. Mệt thì ngủ, sáng mai cây vẫn còn.
+Mèo: Ta cho bạn 200 xu làm vốn. Hạt giống mua ở chỗ ta. Đúng, ta bán hàng. Mèo cũng phải ăn.
+
+=== xong_nguoi_moi
+when: done_c1_1
+Mèo: Tưới đều là được. Đừng đứng nhìn, nhìn nó không lớn nhanh hơn đâu. Ta thử rồi.
+
+# ---------- Cảnh 1.5: Chỗ để đồ ----------
+
+=== cho_de_do
+when: open_c1_2
+Mèo: Túi bạn sắp đầy rồi. Chặt vài cây, đập vài hòn đá, rồi làm cái bàn mà bày ra.
+
+=== xong_ban
+when: built_bench
+Mèo: Hơi lệch. Không sao, đất ở đây cũng lệch.
+
+=== xong_ruong
+when: built_chest
+Mèo: Đồ trong rương không mất, kể cả khi bạn ngủ quên ngoài ruộng.
+
+# ---------- Cảnh 1.6: Vụ đầu tiên ----------
+
+=== vu_dau_tien
+when: done_c1_3
+Willow: Màu xanh kia... là của bạn trồng sao?
+? Tôi mới trồng thử thôi.
+    Willow: Mới thử mà cây đã chịu lớn. Lâu lắm rồi nơi này không chịu mọc thứ gì.
+? Bạn là ai?
+    Willow: Willow. Ngày trước tôi chăm khu rừng này.
+Willow: Tôi nhớ nơi này từng ồn lắm. Chim, gió, rồi còn một thứ nữa. Tôi không nhớ ra là gì.
+Mèo: Bà ấy đứng sau gốc cây ba ngày nay rồi. Ta tưởng bạn biết.
+Willow: Đừng gọi tôi là bà. Tôi mới 214 tuổi.
+Willow: Tôi có thể ở lại không? Tôi biết gọi mưa. Mưa nhỏ thôi, vừa đủ cho một mảnh ruộng.
+? Để tôi dựng cho bạn một căn nhà.
+    Willow: Vậy tôi chờ. Tôi giỏi việc chờ lắm.
+? Tôi chưa có gì cho bạn ở cả.
+    Willow: Tôi ngủ dưới gốc cây cũng quen rồi. Khi nào có thì gọi tôi.
+> meet willow
+
+# ---------- Cảnh 1.7: Willow dọn vào ----------
+
+=== willow_don_vao
+when: willow_home
+Willow: Có cửa sổ này. Nhìn ra đúng chỗ ruộng nữa.
+Willow: Từ sáng mai bạn để tôi lo nước cho 20 ô đầu.
+Bạn: Bạn hát để gọi mưa à?
+Willow: Không. Đó không phải hát. Tôi chỉ gọi thôi.
+Hệ thống: Willow đã vào làng. Rain Song: tự tưới 20 ô mỗi sáng.
+
+# ---------- Cảnh 1.8: Dấu chân ở bìa rừng ----------
+
+=== dau_chan_la
+when: boot_tracks
+Willow: Sáng nay có dấu chân lạ ở bìa rừng. Không phải thú. Bước dài, một bên lún sâu hơn.
+Mèo: Đi một chân nặng một chân nhẹ. Hoặc là say, hoặc là đau.
+
+=== dau_ung_1
+talk: boot_track_1
+Dẫn truyện: Dấu ủng. Mũi hướng vào rừng.
+
+=== dau_ung_2
+talk: boot_track_2
+Dẫn truyện: Cạnh dấu ủng có vết móng, như thể người đi đã chống tay xuống đất.
+
+=== dau_ung_3
+talk: boot_track_3
+Dẫn truyện: Dấu chân mất hút sau một lùm cây rậm. Có tiếng kim loại lách cách phía trong.
+
+=== hoi_meo_ve_riu
+talk: cat
+when: open_c1_5, !made_stone_axe
+Mèo: Buộc thêm đá vào lưỡi rìu ấy. Bàn chế tạo để làm gì?
+
+# ---------- Cảnh 1.9: Chiếc bẫy ----------
+
+=== chiec_bay
+talk: finn_trap
+when: boot_tracks
+Finn: Dừng ở đó. Xem dưới chân đã.
+Finn: Ổn rồi. Chỉ có một cái, và tôi đang ngồi trong nó.
+? Bạn đau không?
+    Finn: Chân thì không sao. Đau cái khác hơn. Hai mươi năm đi rừng mà giẫm phải bẫy cũ.
+? Bạn là người sói à?
+    Finn: Một nửa. Nửa kia đang thấy xấu hổ.
+Finn: Cần thứ gì cứng để bẩy nó lên. 5 khúc gỗ là đủ.
+
+=== chiec_bay_mo
+talk: finn_trap
+when: seen_chiec_bay, item:wood:5
+> take wood 5
+Dẫn truyện: Hàm bẫy bật ra.
+Finn: Tôi nghe thấy tiếng gọi nên không nhìn đường. Chắc là gió.
+Bạn: Tiếng ai gọi?
+Finn: Tôi nói rồi. Gió.
+Finn: Tôi nợ bạn. Tôi đọc dấu chân thú khá lắm, ruộng của bạn chắc cần người như vậy.
+> set finn_rescued
+> meet finn
+
+# ---------- Cảnh 1.10: Finn dọn vào ----------
+
+=== finn_don_vao
+when: finn_home
+Finn: Nhà ở mép làng. Tốt. Tôi muốn nhìn thấy bìa rừng.
+Finn: Trước khi thú tới hai ngày, tôi sẽ báo. Bạn cứ ngủ, tôi thức.
+Bạn: Bạn cũng phải ngủ chứ.
+Finn: Để sau.
+Finn: Cầm cây cung này đi. Nhắm chỗ nó sắp tới, đừng nhắm chỗ nó đang đứng.
+Hệ thống: Finn đã vào làng. Beast Sense: báo thú phá ruộng trước 2 ngày.
+> give wooden_bow
+
+# ---------- Cảnh 1.11: Màu đầu tiên ----------
+
+=== mau_dau_tien
+when: done_c1_6, done_c1_7, seen_finn_don_vao
+Willow: Hoa ở chỗ này màu vàng. Tôi đã quên mất là màu vàng.
+Finn: Ngoài kia vẫn xám. Hết hàng cây là xám.
+Bạn: Vì sao rừng lại mất màu?
+Mèo: Câu đó ta trả lời được. Nhưng nghe ta nói thì bạn chỉ biết, tự tìm ra thì bạn mới hiểu.
+? Vậy tôi sẽ tìm.
+    Mèo: Không vội. Khu rừng đợi được, nó đợi quen rồi.
+? Hôm nay tôi chỉ muốn ngồi đây một lát.
+    Mèo: Đó là câu thông minh nhất bạn nói từ lúc tới đây.
+[saved_child] Mèo: Bạn từng sống vì người khác tới giây cuối cùng. Chỗ này thì cứ sống cho mình trước đã.
+[!saved_child] Mèo: Bạn vẫn mang chiếc giày theo. Ta thấy. Chưa cần nói gì đâu.
+Hệ thống: Hết Chương 1: Gốc cây.
+> set chapter1_done

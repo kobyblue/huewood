@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 32dadf41da63ea48f6a53d782ebb0e0c, type: 3}
+  m_Name: finn
+  m_EditorClassIdentifier: 
+  def:
+    id: "finn"
+    name: "Finn"
+    title: "Ng\u01b0\u1eddi s\u00f3i, Ranger"
+    order: 1
+    passive: 2
+    passiveAmount: 2
+    passiveText: "Beast Sense: b\u00e1o th\u00fa ph\u00e1 ru\u1ed9ng tr\u01b0\u1edbc 2 ng\u00e0y."
+    active: 2
+    usesPerDay: 1
+    activeName: "Lone Hunt"
+    activeText: "\u0110i s\u0103n m\u1ed9t chuy\u1ebfn ch\u1eafc ch\u1eafn th\u00e0nh c\u00f4ng, s\u00e1ng mai mang \u0111\u1ed3 v\u1ec1."
+    huntRewards:
+    - id: "meat"
+      count: 3
+    - id: "hide"
+      count: 2
+    morningLine: "\u0110\u00eam qua y\u00ean."
+    dayLine: "Gi\u00f3 \u0111\u1ed5i h\u01b0\u1edbng r\u1ed3i."
+    waitX: 4
+    waitY: -1
+    hairColor: "7C8494"
+    skinColor: "E3B48E"
+    clothColor: "8A5A3C"
+    accentColor: "4B3A34"
+    pointedEars: 0
+    wolfEars: 1
+  sprite: {fileID: 0}

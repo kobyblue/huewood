@@ -14,27 +14,53 @@ namespace Huewood.Core
         public IReadOnlyList<ResourceNodeDef> Nodes { get; private set; }
         public IReadOnlyList<RegionDef> Regions { get; private set; }
 
+        public IReadOnlyList<RecipeDef> Recipes { get; private set; }
+        public IReadOnlyList<BuildingDef> Buildings { get; private set; }
+        public IReadOnlyList<VillagerDef> Villagers { get; private set; }
+        public IReadOnlyList<AnimalDef> Animals { get; private set; }
+        public IReadOnlyList<DifficultyDef> Difficulties { get; private set; }
+        public IReadOnlyList<QuestDef> Quests { get; private set; }
+        public IReadOnlyList<DialogueScene> Scenes { get; private set; }
+
         readonly Dictionary<string, ItemDef> items;
         readonly Dictionary<string, CropDef> crops;
         readonly Dictionary<string, ResourceNodeDef> nodes;
         readonly Dictionary<string, RegionDef> regions;
+        readonly Dictionary<string, ToolDef> tools;
+        readonly Dictionary<string, BuildingDef> buildings;
+        readonly Dictionary<string, VillagerDef> villagers;
+        readonly Dictionary<string, AnimalDef> animals;
+        readonly Dictionary<string, QuestDef> quests;
         readonly List<string> errors = new List<string>();
 
-        public GameDatabase(BalanceDef balance, IEnumerable<ItemDef> itemDefs, IEnumerable<CropDef> cropDefs,
-            IEnumerable<ToolDef> toolDefs, IEnumerable<ResourceNodeDef> nodeDefs, IEnumerable<RegionDef> regionDefs)
+        public GameDatabase(GameContent c)
         {
-            Balance = balance;
-            Items = itemDefs.OrderBy(i => i.order).ToList();
-            Crops = cropDefs.OrderBy(c => c.order).ToList();
-            Tools = toolDefs.OrderBy(t => t.order).ToList();
-            Nodes = nodeDefs.ToList();
-            Regions = regionDefs.ToList();
+            Balance = c.Balance;
+            Items = c.Items.OrderBy(i => i.order).ToList();
+            Crops = c.Crops.OrderBy(i => i.order).ToList();
+            Tools = c.Tools.OrderBy(t => t.order).ThenBy(t => t.level).ToList();
+            Nodes = c.Nodes.ToList();
+            Regions = c.Regions.ToList();
+            Recipes = c.Recipes.OrderBy(r => r.order).ToList();
+            Buildings = c.Buildings.ToList();
+            Villagers = c.Villagers.OrderBy(v => v.order).ToList();
+            Animals = c.Animals.ToList();
+            Difficulties = c.Difficulties.OrderBy(d => d.order).ToList();
+            Quests = c.Quests.OrderBy(q => q.order).ToList();
+            Scenes = c.Scenes.ToList();
 
             items = Index("Vật phẩm", Items, i => i.id);
             crops = Index("Nông sản", Crops, c => c.id);
-            Index("Nông cụ", Tools, t => t.id);
+            tools = Index("Nông cụ", Tools, t => t.id);
             nodes = Index("Tài nguyên", Nodes, n => n.id);
             regions = Index("Vùng", Regions, r => r.id);
+            buildings = Index("Công trình", Buildings, b => b.id);
+            villagers = Index("Dân làng", Villagers, v => v.id);
+            animals = Index("Thú rừng", Animals, a => a.id);
+            quests = Index("Nhiệm vụ", Quests, q => q.id);
+            Index("Công thức", Recipes, r => r.id);
+            Index("Độ khó", Difficulties, d => d.id);
+            Index("Cảnh", Scenes, x => x.Id);
         }
 
         // Trả về null nếu không có id đó
@@ -42,6 +68,19 @@ namespace Huewood.Core
         public CropDef Crop(string id) { return Find(crops, id); }
         public ResourceNodeDef Node(string id) { return Find(nodes, id); }
         public RegionDef Region(string id) { return Find(regions, id); }
+        public ToolDef Tool(string id) { return Find(tools, id); }
+        public BuildingDef Building(string id) { return Find(buildings, id); }
+        public VillagerDef Villager(string id) { return Find(villagers, id); }
+        public AnimalDef Animal(string id) { return Find(animals, id); }
+        public QuestDef Quest(string id) { return Find(quests, id); }
+
+        // Id lạ thì trả về mức trung bình
+        public DifficultyDef Difficulty(string id)
+        {
+            return Difficulties.FirstOrDefault(d => d.id == id) ?? Difficulties.FirstOrDefault(d => d.id == DefaultDifficulty) ?? new DifficultyDef();
+        }
+
+        public const string DefaultDifficulty = "normal";
 
         static T Find<T>(Dictionary<string, T> map, string id) where T : class
         {
@@ -92,6 +131,8 @@ namespace Huewood.Core
                 check(r.catX >= 0 && r.catX < r.width && r.catY >= 0 && r.catY < r.height, who + ": mèo nằm ngoài bản đồ.");
             }
 
+            ValidateChapter(check);
+
             if (Balance == null) found.Add("Thiếu Balance (các con số chung).");
             else
             {
@@ -101,6 +142,41 @@ namespace Huewood.Core
                 check(Balance.maxEnergy > 0, "Balance: maxEnergy phải lớn hơn 0.");
             }
             return found;
+        }
+
+        void ValidateChapter(Action<bool, string> check)
+        {
+            Action<string, IEnumerable<ItemStack>> checkItems = (who, stacks) =>
+            {
+                foreach (var s in stacks) check(Item(s.id) != null && s.count > 0, who + ": vật phẩm \"" + s.id + "\" không có hoặc số lượng sai.");
+            };
+            foreach (var r in Recipes)
+            {
+                string who = "Công thức \"" + r.id + "\"";
+                check(Item(r.outputItemId) != null || Tool(r.outputToolId) != null, who + ": không có thành phẩm.");
+                check(Item(r.unlockItemId) != null || !string.IsNullOrEmpty(r.unlockFlag), who + ": chưa ghi cách mở.");
+                checkItems(who, r.ingredients);
+            }
+            foreach (var b in Buildings)
+            {
+                string who = "Công trình \"" + b.id + "\"";
+                check(Item(b.id) != null, who + ": không có vật phẩm cùng id.");
+                check(b.width > 0 && b.height > 0, who + ": kích thước phải lớn hơn 0.");
+                check(b.durability == 0 || Item(b.repairItemId) != null, who + ": không có vật phẩm để sửa.");
+            }
+            foreach (var v in Villagers) checkItems("Dân làng \"" + v.id + "\"", v.huntRewards);
+            foreach (var a in Animals) checkItems("Thú rừng \"" + a.id + "\"", a.drops);
+            foreach (var d in Difficulties) check(d.raidMinDays <= d.raidMaxDays && (d.raidMinDays == 0 || d.raidMinDays >= 2), "Độ khó \"" + d.id + "\": raidMinDays phải từ 2 trở lên và không quá raidMaxDays.");
+            foreach (var q in Quests)
+            {
+                string who = "Nhiệm vụ \"" + q.id + "\"";
+                check(q.objectives.Length > 0, who + ": chưa có mục tiêu.");
+                checkItems(who, q.rewards);
+                foreach (var o in q.objectives)
+                    check(o.kind != ObjectiveKind.Home || Villager(o.target) != null, who + ": không có dân làng \"" + o.target + "\".");
+            }
+            foreach (var x in Scenes)
+            foreach (var error in x.Validate(this)) check(false, error);
         }
     }
 }

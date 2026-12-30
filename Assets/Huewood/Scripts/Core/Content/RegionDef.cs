@@ -27,6 +27,10 @@ namespace Huewood.Core
         public float treeChanceMax;
         public float rockChance;
 
+        // Đá mọc lại: cứ rockDays ngày thêm rockAmount tảng, bắt đầu từ sáng ngày rockDays + 1
+        public int rockDays = 3;
+        public int rockAmount = 3;
+
         // Hồi sinh màu sắc
         public int colorGoal;         // đủ điểm này thì cả vùng có màu
         public float colorStartRadius;

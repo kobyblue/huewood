@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0046f470930fbcacf6a2c2cd1f75171d, type: 3}
+  m_Name: c1_2
+  m_EditorClassIdentifier: 
+  def:
+    id: "c1_2"
+    code: "C1-2"
+    name: "Ch\u1ed7 \u0111\u1ec3 \u0111\u1ed3"
+    order: 2
+    side: 0
+    needsRaids: 0
+    lastObjectiveIsEnough: 0
+    requires:
+    - "done_c1_1"
+    objectives:
+    - kind: 0
+      target: "gather_wood"
+      count: 25
+      text: "Nh\u1eb7t g\u1ed7"
+    - kind: 0
+      target: "gather_stone"
+      count: 4
+      text: "Nh\u1eb7t \u0111\u00e1"
+    - kind: 0
+      target: "craft_bench"
+      count: 1
+      text: "L\u00e0m b\u00e0n ch\u1ebf t\u1ea1o"
+    - kind: 0
+      target: "craft_chest"
+      count: 1
+      text: "L\u00e0m r\u01b0\u01a1ng"
+    rewards:
+    - id: "carrot_seed"
+      count: 5
+    rewardText: "5 h\u1ea1t c\u00e0 r\u1ed1t"

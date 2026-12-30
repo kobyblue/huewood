@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0046f470930fbcacf6a2c2cd1f75171d, type: 3}
+  m_Name: c1_7
+  m_EditorClassIdentifier: 
+  def:
+    id: "c1_7"
+    code: "C1-7"
+    name: "M\u00e0u \u0111\u1ea7u ti\u00ean"
+    order: 7
+    side: 0
+    needsRaids: 0
+    lastObjectiveIsEnough: 0
+    requires:
+    - "done_c1_3"
+    objectives:
+    - kind: 3
+      target: ""
+      count: 100
+      text: "Tr\u1ea3 m\u00e0u cho R\u1eebng G\u1ed1c (%)"
+    rewards: []
+    rewardText: "R\u1eebng G\u1ed1c c\u00f3 m\u00e0u tr\u1edf l\u1ea1i"

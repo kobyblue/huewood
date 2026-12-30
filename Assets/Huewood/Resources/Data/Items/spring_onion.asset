@@ -19,4 +19,5 @@ MonoBehaviour:
     order: 0
     buyPrice: 0
     sellPrice: 22
+    description: "N\u00f4ng s\u1ea3n l\u1edbn nhanh nh\u1ea5t."
   icon: {fileID: 0}

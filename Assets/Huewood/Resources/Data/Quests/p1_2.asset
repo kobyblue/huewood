@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0046f470930fbcacf6a2c2cd1f75171d, type: 3}
+  m_Name: p1_2
+  m_EditorClassIdentifier: 
+  def:
+    id: "p1_2"
+    code: "P1-2"
+    name: "Th\u1ee3 s\u0103n t\u1eadp s\u1ef1"
+    order: 12
+    side: 1
+    needsRaids: 0
+    lastObjectiveIsEnough: 0
+    requires:
+    - "done_c1_6"
+    - "got_wooden_bow"
+    objectives:
+    - kind: 0
+      target: "hunt_small"
+      count: 1
+      text: "S\u0103n m\u1ed9t con th\u1ecf b\u1eb1ng cung"
+    rewards: []
+    rewardText: "Gi\u1eef lu\u00f4n c\u00e2y cung"

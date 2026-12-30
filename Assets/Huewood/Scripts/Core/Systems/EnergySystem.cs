@@ -9,35 +9,65 @@ namespace Huewood.Core
         readonly BalanceDef balance;
         readonly InventorySystem inventory;
         readonly ClockSystem clock;
+        readonly DifficultySystem difficulty;
+        readonly ToolSystem tools;
+        readonly StorySystem story;
         readonly EventBus events;
 
-        public EnergySystem(PlayerState state, BalanceDef balance, InventorySystem inventory, ClockSystem clock, EventBus events)
+        public EnergySystem(PlayerState state, BalanceDef balance, InventorySystem inventory, ClockSystem clock,
+            DifficultySystem difficulty, ToolSystem tools, StorySystem story, EventBus events)
         {
+            this.difficulty = difficulty;
+            this.tools = tools;
+            this.story = story;
             this.state = state;
             this.balance = balance;
             this.inventory = inventory;
             this.clock = clock;
             this.events = events;
-            events.Subscribe<DayStarted>(_ => { state.energy = balance.maxEnergy; state.warnedExhausted = false; });
+            events.Subscribe<DayStarted>(_ => Refill());
         }
 
         public int Current { get { return state.energy; } }
         public int Max { get { return balance.maxEnergy; } }
 
+        // Mỗi sáng. Ai mang Phước lành thì được thêm một ít.
+        public void Refill()
+        {
+            state.energy = balance.maxEnergy + (story.Has(StoryFlags.SavedChild) ? balance.blessingEnergy : 0);
+            state.energyRemainder = 0;
+            state.warnedExhausted = false;
+        }
+
+        // Dùng nông cụ: tính cả độ mòn ở mức khó
+        public bool SpendLight(ToolDef tool)
+        {
+            if (!SpendLight(tools.EnergyCost(tool))) return false;
+            tools.Wear(tool);
+            return true;
+        }
+
+        public bool SpendHeavy(ToolDef tool)
+        {
+            if (!SpendHeavy(tools.EnergyCost(tool))) return false;
+            tools.Wear(tool);
+            return true;
+        }
+
         // Việc nhẹ: thiếu năng lượng thì không làm được, nhưng không ngất
         public bool SpendLight(int cost)
         {
-            if (state.energy < cost) return events.Fail("Bạn hết năng lượng rồi. Về gốc Cây Mẹ ngủ một giấc nhé.");
-            state.energy -= cost;
+            if (difficulty.Current.energyPercent > 0 && state.energy < cost) return events.Fail("Bạn hết năng lượng rồi. Về gốc Cây Mẹ ngủ một giấc nhé.");
+            Take(cost);
             return true;
         }
 
         // Việc nặng: được làm tới khi cạn. Cạn rồi thì nhắc một lần, cố thêm sẽ ngất.
         public bool SpendHeavy(int cost)
         {
-            if (state.energy > 0)
+            if (state.energy > 0 || difficulty.Current.energyPercent == 0)
             {
-                state.energy = Math.Max(0, state.energy - cost);
+                Take(cost);
                 return true;
             }
             if (!state.warnedExhausted)
@@ -45,10 +75,27 @@ namespace Huewood.Core
                 state.warnedExhausted = true;
                 return events.Fail("Bạn kiệt sức rồi. Cố thêm nữa sẽ ngất đấy.");
             }
-            int lost = inventory.Money * balance.faintMoneyPercent / 100;
-            inventory.AddMoney(-lost);
-            clock.StartNextDay("Bạn ngất đi. Mèo kéo bạn về gốc cây" + (lost > 0 ? ", dọc đường rơi mất " + lost + " xu." : "."));
+            Faint();
             return false;
+        }
+
+        // Mức khó tốn gấp rưỡi, nên phần lẻ được cộng dồn sang lần sau
+        void Take(int cost)
+        {
+            state.energyRemainder += cost * difficulty.Current.energyPercent;
+            state.energy = Math.Max(0, state.energy - state.energyRemainder / 100);
+            state.energyRemainder %= 100;
+        }
+
+        void Faint()
+        {
+            int lost = inventory.Money * difficulty.Current.faintMoneyPercent / 100;
+            inventory.AddMoney(-lost);
+            var item = difficulty.Current.faintLosesItem ? inventory.LoseOne() : null;
+            string dropped = lost > 0 && item != null ? lost + " xu và 1 " + item.name.ToLower()
+                : lost > 0 ? lost + " xu" : item != null ? "1 " + item.name.ToLower() : null;
+            events.Publish(new Fainted());
+            clock.StartNextDay("Bạn ngất đi. Mèo kéo bạn về gốc cây" + (dropped != null ? ", dọc đường rơi mất " + dropped + "." : "."));
         }
     }
 }

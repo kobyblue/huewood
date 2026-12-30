@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1200619e5074185697bceb9af7dd6520, type: 3}
+  m_Name: hard
+  m_EditorClassIdentifier: 
+  def:
+    id: "hard"
+    name: "Kh\u00f3"
+    description: "N\u0103ng l\u01b0\u1ee3ng t\u1ed1n g\u1ea5p r\u01b0\u1ee1i, n\u00f4ng c\u1ee5 m\u00f2n d\u1ea7n, th\u00fa t\u1edbi theo \u0111\u00e0n m\u1ed7i 3 \u0111\u1ebfn 4 ng\u00e0y, gi\u00e1 b\u00e1n c\u00f2n 90%."
+    order: 2
+    energyPercent: 150
+    universalTool: 0
+    toolDurability: 120
+    raidMinDays: 3
+    raidMaxDays: 4
+    herd: 1
+    faintMoneyPercent: 10
+    faintLosesItem: 1
+    sellPercent: 90
